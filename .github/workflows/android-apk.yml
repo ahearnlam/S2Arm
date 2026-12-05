@@ -86,18 +86,29 @@ jobs:
           printf '%s' "$KEYSTORE_PASS" > "$ANDROID_USER_HOME/s2arm-release.p12.pass"
           chmod 600 "$ANDROID_USER_HOME/s2arm-release.p12" "$ANDROID_USER_HOME/s2arm-release.p12.pass"
 
-      - name: 构建（cs/build.sh → openssl → Gradle）
+      - name: 构建（codecs → cs/build.sh → openssl → Gradle，game 模式）
         working-directory: android
+        env:
+          S2A_BUILD_CACHE: ${{ github.workspace }}/build/s2a-cache
+          ANDROID_NDK_HOME: /opt/android-sdk/ndk/29.0.14206865
+          S2ARM_ANDROID_CS_SERVICES: static
+          S2ARM_ANDROID_VK_ENGINE: '1'
+          S2ARM_ANDROID_VK_BACKEND: nvk
         run: |
           set -euo pipefail
           source tools/versions.sh
           export S2A_ANDROID_BUILD_TOOLS
+          # 能起游戏的构建（docs/安卓新图形层_联合开发.md）：服务层静态链进单库 + game 原生模式 + 编解码静态库
+          bash codecs/build.sh --prepare-sources
+          codecs=$(bash codecs/build.sh | tail -n 3)
+          printf '%s\n' "$codecs"
+          export S2ARM_ANDROID_CODEC_LIBS=$(printf '%s;' $codecs | sed 's/;$//')
           bash cs/build.sh
           bash openssl/build.sh
           extra=()
           if [ -n "${{ steps.p.outputs.suffix }}" ]; then extra+=("-Ps2arm.testAppIdSuffix=${{ steps.p.outputs.suffix }}"); fi
           gradle --no-daemon --project-cache-dir "$GITHUB_WORKSPACE/build/android-gradle-project" \
-            :app:${{ steps.p.outputs.task }} "${extra[@]}"
+            :app:${{ steps.p.outputs.task }} -Ps2arm.nativeMode=game "${extra[@]}"
           if [ "${{ steps.p.outputs.task }}" = "assembleDebug" ]; then apk=app/build/outputs/apk/debug/app-debug.apk;
           else apk=app/build/outputs/apk/release/app-release.apk; fi
           python3 verify-apk.py "$apk"
