@@ -105,6 +105,9 @@ jobs:
           export S2ARM_ANDROID_CODEC_LIBS=$(printf '%s;' $codecs | sed 's/;$//')
           bash cs/build.sh
           bash openssl/build.sh
+          # 游戏库要链改写器（钉版 Capstone 5.0.7 / LZ4 4.4.5），构建本身不下载
+          python3 ../runtime/rewriter/prepare_deps.py "$GITHUB_WORKSPACE/build/rewriter-deps"
+          export S2A_REWRITER_DEPS="$GITHUB_WORKSPACE/build/rewriter-deps"
           extra=()
           if [ -n "${{ steps.p.outputs.suffix }}" ]; then extra+=("-Ps2arm.testAppIdSuffix=${{ steps.p.outputs.suffix }}"); fi
           gradle --no-daemon --project-cache-dir "$GITHUB_WORKSPACE/build/android-gradle-project" \
