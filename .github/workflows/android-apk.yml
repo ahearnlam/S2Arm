@@ -29,6 +29,7 @@ jobs:
     env:
       ANDROID_HOME: /opt/android-sdk
       ANDROID_SDK_ROOT: /opt/android-sdk
+      ANDROID_USER_HOME: /home/runner/.android-user
       JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
     steps:
       - uses: actions/checkout@v4
@@ -49,6 +50,7 @@ jobs:
       - name: 工具链（JDK / SDK / NDK / CMake / Gradle）
         run: |
           set -euo pipefail
+          mkdir -p "$ANDROID_USER_HOME"
           sudo apt-get update -q
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
             openjdk-17-jdk-headless python3 curl unzip build-essential perl zip
@@ -79,10 +81,10 @@ jobs:
             echo "::warning title=未配置签名::没有 S2ARM_RELEASE_KEYSTORE/S2ARM_RELEASE_PASS，Gradle 会自生成新钥，签名与手机上的正式包不同、无法覆盖升级"
             exit 0
           fi
-          mkdir -p "$HOME/.android"
-          echo "$KEYSTORE_B64" | base64 -d > "$HOME/.android/s2arm-release.p12"
-          printf '%s' "$KEYSTORE_PASS" > "$HOME/.android/s2arm-release.p12.pass"
-          chmod 600 "$HOME/.android/s2arm-release.p12" "$HOME/.android/s2arm-release.p12.pass"
+          mkdir -p "$ANDROID_USER_HOME"
+          echo "$KEYSTORE_B64" | base64 -d > "$ANDROID_USER_HOME/s2arm-release.p12"
+          printf '%s' "$KEYSTORE_PASS" > "$ANDROID_USER_HOME/s2arm-release.p12.pass"
+          chmod 600 "$ANDROID_USER_HOME/s2arm-release.p12" "$ANDROID_USER_HOME/s2arm-release.p12.pass"
 
       - name: 构建（cs/build.sh → openssl → Gradle）
         working-directory: android
