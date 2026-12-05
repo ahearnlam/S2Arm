@@ -56,14 +56,17 @@ jobs:
           curl -fsSL -o /tmp/clt.zip https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
           sudo unzip -q /tmp/clt.zip -d "$ANDROID_HOME/cmdline-tools"
           sudo mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
-          yes | sudo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          set +o pipefail
+          yes | sudo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          set -o pipefail
           sudo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.31.6"
           sudo chmod -R a+rX "$ANDROID_HOME"
           curl -fsSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-9.8.1-bin.zip
           sudo unzip -q /tmp/gradle.zip -d /opt
           sudo ln -sf /opt/gradle-9.8.1/bin/gradle /usr/local/bin/gradle
-          gradle --version | head -3
+          gradle --version > /tmp/gradle-version.txt 2>&1 || true
+          head -3 /tmp/gradle-version.txt || true
 
       - name: 可选：写入正式签名密钥
         if: ${{ steps.p.outputs.task == 'assembleRelease' }}
