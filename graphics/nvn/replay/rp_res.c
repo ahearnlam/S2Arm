@@ -970,8 +970,38 @@ int rp_tex_cpu_written(uint64_t serial) {
 }
 // iOS 按页记 GPU 写的时刻（gpw_*，nvn_mtl.m:3560 一带）；这里先按整张贴图判，页级账随读回路径一起接
 int nvn_be_tex_gpu_owned_since(uint64_t serial, uint64_t stamp) { (void)stamp; return nvn_be_tex_gpu_owned(serial); }
+// TEMP DIAG sonic-text: linear-texture admission/upload probes (debug.s2a.diag_sonic_lin)
+static int lin_diag_on(void) { static int v = -1; if (v < 0) v = nvn_plat_flag("diag_sonic_lin", 0) != 0; return v; }
+static int lin_diag_seen(uint64_t serial, int slot) {
+    static uint64_t tab[4][64]; static int n[4];
+    for (int i = 0; i < n[slot]; i++) if (tab[slot][i] == serial) return 1;
+    if (n[slot] < 64) tab[slot][n[slot]++] = serial;
+    return 0;
+}
+static uint64_t lin_diag_nz(const tex_t *t) {
+    if (!t || !t->mem) return 0;
+    uint64_t lo = 0, hi = 0;
+    if (!tex_window(t, &lo, &hi) || hi <= lo) return 0;
+    uint64_t n = hi - lo; if (n > (uint64_t)(1u << 20)) n = (uint64_t)(1u << 20);
+    const uint8_t *p = t->mem + lo; uint64_t nz = 0;
+    for (uint64_t i = 0; i < n; i += 32) if (p[i]) nz++;
+    return nz;
+}
+static void lin_diag(const char *where, const tex_t *t, int a, int b, const char *why) {
+    if (!lin_diag_on() || !t || !(t->d.flags & NVN_TEXTURE_FLAGS_LINEAR)) return;
+    int slot = where[0] == 'c' ? 0 : where[0] == 'u' ? 1 : 2;
+    if (lin_diag_seen(t->serial, slot)) return;
+    char m[240];
+    snprintf(m, sizeof m, "lindiag %s ser=%llu fmt=%#x %ux%u flags=%#x layout=%d poolf=%#x span=%llx nz=%llu a=%d b=%d why=%s",
+             where, (unsigned long long)t->serial, (unsigned)t->d.format, t->d.width, t->d.height, (unsigned)t->d.flags,
+             (int)t->has_layout, t->pool ? (unsigned)t->pool->flags : 0, (unsigned long long)t->L.size,
+             (unsigned long long)lin_diag_nz(t), a, b, why ? why : "");
+    nvn_plat_log(NVN_PLAT_LOG_INFO, "tex", m);
+}
+
 void rp_tex_mark_gpu_written(const tex_t *t) {
     if (!t || !t->serial) return;
+    lin_diag("gpuw", t, 0, 0, NULL);
     pthread_mutex_lock(&g_rmu);
     struct rp_tex *x = nvn_hm_get(&g_by_serial, &t->serial);
     if (x) {
@@ -1163,6 +1193,7 @@ static int sparse_clean(struct rp_tex *x, const tex_t *t) {
 // 首次使用时判「存储里是 CPU 写的数据」（nvn_mtl.m tex_cpu_content @3900）。持 g_rmu 调。
 static int cpu_content(const tex_t *t, int *sparse) {
     *sparse = 0;
+    lin_diag("cpu_enter", t, 0, 0, NULL);
     if (!t->mem || !t->pool || t->d.samples > 1 || t->d.target == NVN_TEXTURE_TARGET_BUFFER) return 0;
     // 只有 LINEAR_RENDER_TARGET 的线性目标：初始内容按 CPU 的传；同池里别的贴图被 GPU 写过不能把它的初始数据判没。
     // 它自己被当渲染目标写了之后归 GPU（rp_tex_mark_gpu_written），不再重传。
@@ -1188,6 +1219,7 @@ static int cpu_content(const tex_t *t, int *sparse) {
     if (unc && (fmt_depth(t->d.format) || (t->d.flags & (NVN_TEXTURE_FLAGS_DISPLAY | NVN_TEXTURE_FLAGS_VIDEO_DECODE)) || nvn_hm_get(&g_pool_gpu, &pk))) return 0;
     if (t->pool->flags & (NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS | NVN_MEMORY_POOL_FLAGS_VIRTUAL)) return 0;
     { const char *why = NULL; int lc = linear_class(t, &why, 0);
+        lin_diag("cpu_lc", t, lc, 0, why);
         if (lc > 0) return 1;                 // 线性准入：初始全零也进入持续观察（首用之后 CPU 再写也会被脏页跟踪接住）
         if (lc < 0) {
             if (!strcmp(why, "linear_render_target_unsupported")) return 0;   // 只有 LINEAR_RENDER_TARGET：内容归 GPU（可能由 copy_b2t 写入），不按 CPU 内容传、不报红
@@ -1411,6 +1443,7 @@ static void bl_ph_all(const tex_t *t, struct rp_tex *x) {   // 整张重传前�
 static int upload_all(const tex_t *t, struct rp_tex *x, nvn_gpu_cmd c, int track) {
     tex_bytes_drop(x);
     rp_perf_add(RP_PERF_TEX_UP_N, 1); rp_perf_add(RP_PERF_TEX_UP_KB, t->L.size / 1024);
+    lin_diag("upload", t, track, 0, NULL);
     { const char *why = NULL; int lc = x->sparse ? 0 : linear_class(t, &why, 1);   // 真要传：线性渲染目标也按线性逐行拷（见 linear_class）   // 线性：走下面 nvn_deswizzle 的逐行拷贝（源行距由公共布局解释）；虚拟池里的 SPARSE 标志不是线性族
         if (lc < 0) { nvn_unimpl("tex", why, t); return -1; }
         uint64_t lo, hi;
