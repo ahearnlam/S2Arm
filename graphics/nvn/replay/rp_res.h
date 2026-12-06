@@ -81,16 +81,20 @@ static inline int rp_decl_view_target(const tex_t *t, view_t *v, int has_v, uint
         v->set_target = 1; v->target = NVN_TEXTURE_TARGET_CUBEMAP_ARRAY;
         return 1;
     }
+    // 3D 贴图按切片桥接：NVN 视图的层号在 3D 上就是深度切片，后端建 3D 图时带 2D_ARRAY_COMPATIBLE，
+    //   所以 2D / 2D 数组声明可以建对应视图（010059C014C40000：512×512×6 探针按 2D 数组采样，原先绑零贴图）。
+    const int have3d = have == NVN_TEXTURE_TARGET_3D;
     uint32_t layers = rp_tex_layer_count(t);
+    if (have3d) layers = t->d.depth ? t->d.depth : 1;
     if (has_v && v->set_layers) layers = v->nlayers ? v->nlayers : (layers > v->min_layer ? layers - v->min_layer : 1);
     uint32_t n = 0;
     int layered = have == NVN_TEXTURE_TARGET_2D || have == NVN_TEXTURE_TARGET_2D_ARRAY ||
-        have == NVN_TEXTURE_TARGET_CUBEMAP || have == NVN_TEXTURE_TARGET_CUBEMAP_ARRAY;
+        have == NVN_TEXTURE_TARGET_CUBEMAP || have == NVN_TEXTURE_TARGET_CUBEMAP_ARRAY || have3d;
     if (layered) {
         if (want == NVN_TEXTURE_TARGET_2D) n = 1;
         else if (want == NVN_TEXTURE_TARGET_2D_ARRAY) n = layers;
-        else if (want == NVN_TEXTURE_TARGET_CUBEMAP && layers >= 6) n = 6;
-        else if (want == NVN_TEXTURE_TARGET_CUBEMAP_ARRAY && layers >= 6) n = layers / 6 * 6;
+        else if (!have3d && want == NVN_TEXTURE_TARGET_CUBEMAP && layers >= 6) n = 6;   // 3D 当立方体先不桥接（切片布局随引擎而异）
+        else if (!have3d && want == NVN_TEXTURE_TARGET_CUBEMAP_ARRAY && layers >= 6) n = layers / 6 * 6;
     }
     if ((want == NVN_TEXTURE_TARGET_2D_MULTISAMPLE && have == NVN_TEXTURE_TARGET_2D_MULTISAMPLE_ARRAY) ||
         (want == NVN_TEXTURE_TARGET_2D_MULTISAMPLE_ARRAY && have == NVN_TEXTURE_TARGET_2D_MULTISAMPLE)) n = 1;

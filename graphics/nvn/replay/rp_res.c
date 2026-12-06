@@ -638,7 +638,7 @@ static void texdiag_end(texdiag_sample *s, const tex_t *t, struct rp_tex *x, int
 static struct { nvn_gpu_tex tex; nvn_gpu_view view; } g_zero[NVN_TEXTURE_TARGET_BUFFER + 1][4];
 static int g_zero_cube_logged;
 // 声明与实际目标不符的组合（声明目标、实际目标、宽×高×深）：每种首次打一行，最多记 16 种（#1810）；持 g_rmu；换局清零。
-static struct { int want, have; uint32_t w, h, d; } g_mm_seen[16]; static int g_mm_n;
+static struct { int want, have; uint32_t w, h, d; uint64_t hits; } g_mm_seen[16]; static int g_mm_n;
 static _Thread_local struct { int stage, slot; uint8_t key[8]; } g_decl_at = {-1, -1, {0}};
 void rp_decl_where(int stage, int slot, const uint8_t key[8]) {
     g_decl_at.stage = stage; g_decl_at.slot = slot;
@@ -646,16 +646,26 @@ void rp_decl_where(int stage, int slot, const uint8_t key[8]) {
 }
 static int mismatch_pair_new(int want, int have, const tex_t *t) {
     int fresh = 0;
+    uint64_t hit = 0; uint32_t dw = 0, dh = 0, dd = 0;
     pthread_mutex_lock(&g_rmu);
-    int found = 0;
-    for (int i = 0; i < g_mm_n && !found; i++)
-        found = g_mm_seen[i].want == want && g_mm_seen[i].have == have && g_mm_seen[i].w == t->d.width && g_mm_seen[i].h == t->d.height && g_mm_seen[i].d == t->d.depth;
-    if (!found && g_mm_n < 16) {
+    int found = -1;
+    for (int i = 0; i < g_mm_n && found < 0; i++)
+        if (g_mm_seen[i].want == want && g_mm_seen[i].have == have && g_mm_seen[i].w == t->d.width && g_mm_seen[i].h == t->d.height && g_mm_seen[i].d == t->d.depth) found = i;
+    if (found >= 0) {
+        hit = ++g_mm_seen[found].hits; dw = g_mm_seen[found].w; dh = g_mm_seen[found].h; dd = g_mm_seen[found].d;
+    } else if (g_mm_n < 16) {
         g_mm_seen[g_mm_n].want = want; g_mm_seen[g_mm_n].have = have;
         g_mm_seen[g_mm_n].w = t->d.width; g_mm_seen[g_mm_n].h = t->d.height; g_mm_seen[g_mm_n].d = t->d.depth;
+        g_mm_seen[g_mm_n].hits = 1;
         g_mm_n++; fresh = 1;
     }
     pthread_mutex_unlock(&g_rmu);
+    if (hit && (hit & 1023) == 0) {   // 每类每 1024 次记一行：修后还剩哪几类、各多少次
+        char m[200];
+        snprintf(m, sizeof m, "贴图类型不符累计：声明 %d，贴图 %d（%ux%ux%u）%llu 次", want, have,
+                 (unsigned)dw, (unsigned)dh, (unsigned)dd, (unsigned long long)hit);
+        nvn_plat_log(NVN_PLAT_LOG_WARN, "tex", m);
+    }
     return fresh;
 }
 
