@@ -971,6 +971,13 @@ int rp_tex_cpu_written(uint64_t serial) {
 // iOS 按页记 GPU 写的时刻（gpw_*，nvn_mtl.m:3560 一带）；这里先按整张贴图判，页级账随读回路径一起接
 int nvn_be_tex_gpu_owned_since(uint64_t serial, uint64_t stamp) { (void)stamp; return nvn_be_tex_gpu_owned(serial); }
 // TEMP DIAG sonic-text: linear-texture admission/upload probes (debug.s2a.diag_sonic_lin)
+// TEMP DIAG sonic-text: experimental trust-mirror path for plain linear textures (font atlases)
+static int lin_fix_on(void) { static int v = -1; if (v < 0) v = nvn_plat_flag("diag_sonic_linear_fix", 0) != 0; return v; }
+static int lin_fix_ok(const tex_t *t) {
+    return lin_fix_on() && t && (t->d.flags & NVN_TEXTURE_FLAGS_LINEAR) &&
+           !(t->d.flags & (NVN_TEXTURE_FLAGS_SPARSE | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET)) &&
+           t->mem && t->pool && t->d.samples <= 1 && t->d.target != NVN_TEXTURE_TARGET_BUFFER;
+}
 static int lin_diag_on(void) { static int v = -1; if (v < 0) v = nvn_plat_flag("diag_sonic_lin", 0) != 0; return v; }
 static int lin_diag_seen(uint64_t serial, int slot) {
     static uint64_t tab[4][64]; static int n[4];
@@ -1099,7 +1106,8 @@ static int linear_class(const tex_t *t, const char **why, int initial) {
     if (t->L.layers > 1) { *why = "linear_layers_unsupported"; return -1; }
     if (t->d.samples > 1) { *why = "linear_multisample_unsupported"; return -1; }
     { int bw = 1, bh = 1; if (!nvn_fmt_bpb(t->d.format, &bw, &bh) || bw != 1 || bh != 1) { *why = "linear_compressed_format_unsupported"; return -1; } }
-    if (t->pool->flags & (NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS | NVN_MEMORY_POOL_FLAGS_VIRTUAL)) { *why = "linear_pool_not_cpu_accessible"; return -1; }
+    if ((t->pool->flags & (NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS | NVN_MEMORY_POOL_FLAGS_VIRTUAL)) &&
+        !(lin_fix_on() && (t->d.flags & NVN_TEXTURE_FLAGS_LINEAR) && !(t->d.flags & NVN_TEXTURE_FLAGS_SPARSE))) { *why = "linear_pool_not_cpu_accessible"; return -1; }
     if (!t->d.width || !t->d.height) { *why = "linear_empty_shape"; return -1; }
     { uint64_t lo, hi; if (!tex_window(t, &lo, &hi)) { *why = "linear_range_outside_pool"; return -1; } }
     if (rt_upload) {   // 只收行距说得清的颜色格式，且存储就是池里这一段
@@ -1194,6 +1202,24 @@ static int sparse_clean(struct rp_tex *x, const tex_t *t) {
 static int cpu_content(const tex_t *t, int *sparse) {
     *sparse = 0;
     lin_diag("cpu_enter", t, 0, 0, NULL);
+
+    if (lin_fix_ok(t)) {   // TEMP DIAG sonic-text: mirror is authoritative for plain linear textures
+        if (t->d.width == 512 && t->d.height == 512 && (uint32_t)t->d.format == 0x1u) {
+            static uint64_t seen2[8]; static int ns2;
+            int duel = 0; for (int i = 0; i < ns2; i++) if (seen2[i] == t->serial) duel = 1;
+            if (!duel && ns2 < 8 && t->L.size) {
+                seen2[ns2++] = t->serial;
+                const char *docs = getenv("S2A_DOCS");
+                if (docs && *docs) {
+                    char fn[1024]; snprintf(fn, sizeof fn, "%s/mirror_%llu_r8_512.raw", docs, (unsigned long long)t->serial);
+                    FILE *f = fopen(fn, "wb");
+                    if (f) { fwrite(t->mem, 1, (size_t)(t->L.size < (1u << 20) ? t->L.size : (1u << 20)), f); fclose(f); }
+                }
+            }
+        }
+        return 1;
+    }
+
     if (!t->mem || !t->pool || t->d.samples > 1 || t->d.target == NVN_TEXTURE_TARGET_BUFFER) return 0;
     // 只有 LINEAR_RENDER_TARGET 的线性目标：初始内容按 CPU 的传；同池里别的贴图被 GPU 写过不能把它的初始数据判没。
     // 它自己被当渲染目标写了之后归 GPU（rp_tex_mark_gpu_written），不再重传。
