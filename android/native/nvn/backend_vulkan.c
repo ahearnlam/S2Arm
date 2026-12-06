@@ -41,6 +41,11 @@
 #include "nvn_backend.h"
 #include "nvn_vk_cold_guard.h"
 #include "nvn_refl.h"
+
+static int diag_prop(const char *name) {   // TEMP DIAG sonic-text: debug.s2a.* property switch
+    char v[PROP_VALUE_MAX] = {0};
+    return __system_property_get(name, v) > 0 && v[0] && v[0] != '0';
+}
 #include "../../../graphics/nvn/gfx/tex/nvn_deswizzle.h"
 #include "backend_vulkan_deswizzle_spv.h"
 #include "backend_vulkan_bc1_astc_spv.h"
@@ -9331,7 +9336,21 @@ static nvn_gpu_rc view_create(nvn_gpu_tex th, const view_t *v, int color_attachm
             *comp[ch] = sw[ch] == 0 ? VK_COMPONENT_SWIZZLE_ZERO : sw[ch] == 1 ? VK_COMPONENT_SWIZZLE_ONE : (VkComponentSwizzle)(VK_COMPONENT_SWIZZLE_R + (sw[ch] - 2));
             if (sw[ch] != 2 + ch) o->swizzled = 1;
         }
-        if (!o->swizzled) memset(&ci.components, 0, sizeof ci.components);   // 恒等：留 IDENTITY，附件可用
+                {   // TEMP DIAG sonic-text: sampling mapping + single-channel alpha experiment
+            static int vin = -1, ar = -1, a1 = -1; static unsigned vn;
+            if (vin < 0) { vin = diag_prop("debug.s2a.diag_sonic_viewinfo"); ar = diag_prop("debug.s2a.diag_sonic_alphar"); a1 = diag_prop("debug.s2a.diag_sonic_alpha1"); }
+            nvn_fmt_info tfi; int tch = nvn_fmt_info_of(t->nvn_format, &tfi) ? tfi.channels : 4;
+            if ((ar || a1) && tch <= 2) { ci.components.a = ar ? VK_COMPONENT_SWIZZLE_R : VK_COMPONENT_SWIZZLE_ONE; o->swizzled = 1; }
+            if (vin && vn < 400) {
+                vn++; char b[240];
+                snprintf(b, sizeof b, "viewinfo n=%u tex=%p fmtN=%#x vk=%d %ux%ux%u tgt=%d ch=%d setswz=%d tswz=%#x sw=%u,%u,%u,%u now=%d,%d,%d,%d aone=%d p16=%d",
+                         vn, (void *)t, t->nvn_format, (int)fmt, t->w, t->h, t->depth, t->target, tch,
+                         v && v->set_swizzle ? 1 : 0, (unsigned)t->swz, sw[0], sw[1], sw[2], sw[3],
+                         (int)ci.components.r, (int)ci.components.g, (int)ci.components.b, (int)ci.components.a, a_one, o->p16_remap);
+                nvn_plat_log(NVN_PLAT_LOG_INFO, "gpu", b);
+            }
+        }
+if (!o->swizzled) memset(&ci.components, 0, sizeof ci.components);   // 恒等：留 IDENTITY，附件可用
     }
     VkImageViewUsageCreateInfo vu;
     if (color_attachment) {
@@ -10343,6 +10362,40 @@ void nvn_gpu_tex_upload(nvn_gpu_cmd ch, nvn_gpu_tex th, uint32_t level, uint32_t
     if (!src) { set_sticky(c, NVN_GPU_E_ARG, "tex_upload src 为空"); return; }
     struct nvn_gpu_tex_s *t = th;
     if (!t) { set_sticky(c, NVN_GPU_E_ARG, "tex_upload 贴图为空"); return; }
+    {   // TEMP DIAG sonic-text: first-upload summary + raw dump of small 1-2 channel textures
+        static int chk = -1, dmp = -1; static unsigned n; static struct { uint32_t f, w, h; } keys[96]; static int nk, dn;
+        if (chk < 0) { chk = diag_prop("debug.s2a.diag_sonic_texchk"); dmp = diag_prop("debug.s2a.diag_sonic_texdump"); }
+        if ((chk || dmp) && level == 0 && layer == 0 && n < 300) {
+            int seen = 0;
+            for (int i = 0; i < nk; i++) if (keys[i].f == t->nvn_format && keys[i].w == t->w && keys[i].h == t->h) { seen = 1; break; }
+            if (!seen && nk < 96) {
+                keys[nk].f = t->nvn_format; keys[nk].w = t->w; keys[nk].h = t->h; nk++; n++;
+                uint64_t lim = image_bytes < (uint64_t)(1u << 20) ? image_bytes : (uint64_t)(1u << 20), nz = 0, tot = 0;
+                const uint8_t *p = (const uint8_t *)src;
+                for (uint64_t i = 0; i < lim; i += 16) { tot++; if (p[i]) nz++; }
+                char b[220];
+                snprintf(b, sizeof b, "texchk tex=%p fmtN=%#x %ux%ux%u lv=%u bytes=%llu nz=%llu/%llu", (void *)t, t->nvn_format, t->w, t->h, t->depth, level, (unsigned long long)image_bytes, (unsigned long long)nz, (unsigned long long)tot);
+                nvn_plat_log(NVN_PLAT_LOG_INFO, "gpu", b);
+                nvn_fmt_info dfi;
+                if (dmp && dn < 8 && image_bytes > 0 && image_bytes <= (uint64_t)(8u << 20) && nvn_fmt_info_of(t->nvn_format, &dfi) && dfi.channels <= 2) {
+                    const char *docs = getenv("S2A_DOCS"); char dir[900], fn[1024], file[80];
+                    if (docs && *docs) {
+                        snprintf(dir, sizeof dir, "%s/diag-tex", docs); mkdir(dir, 0700);
+                        snprintf(file, sizeof file, "f%x_%ux%u.raw", t->nvn_format, t->w, t->h);
+                        snprintf(fn, sizeof fn, "%s/%s", dir, file);
+                        FILE *f = fopen(fn, "wb");
+                        if (f) {
+                            fwrite(p, 1, (size_t)image_bytes, f); fclose(f); dn++;
+                            snprintf(fn, sizeof fn, "%s/index.txt", dir);
+                            FILE *ix = fopen(fn, "ab");
+                            if (ix) { fprintf(ix, "fmt=%#x %ux%ux%u bytes=%llu nz=%llu/%llu file=%s\n", t->nvn_format, t->w, t->h, t->depth, (unsigned long long)image_bytes, (unsigned long long)nz, (unsigned long long)tot, file); fclose(ix); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     if (t->bc_decoded) { if (c->tb_active) tex_batch_flush(c); bc_upload(c, t, level, layer, r, src, row_bytes, image_bytes); return; }
     int ebpp = 0;
     int expand = nvn_fmt_expand_target(t->nvn_format, NULL, &ebpp);
