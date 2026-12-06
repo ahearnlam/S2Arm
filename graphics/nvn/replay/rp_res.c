@@ -1076,6 +1076,47 @@ const uint8_t *rp_tex_src(const tex_t *t, uint8_t **part) {
     return *part;
 }
 
+// TEMP DIAG sonic-black: 每 2 秒列出「有存储、但从没上传过也没被 GPU 写过」的新贴图（等价于被填零的），
+// 并扫存储里有没有非零字节——有就说明丢的是真实内容。debug.s2a.diag_zero_dump=1 才扫；调用方须持 g_rmu。
+static void diag_zero_dump(void) {
+    static uint64_t last, seen[4096]; static int nseen;
+    if (!nvn_plat_flag("diag_zero_dump", 0)) return;
+    const uint64_t now = res_now();
+    if (last && now - last < 2000000000ull) return;
+    last = now;
+    int listed = 0, total = 0;
+    for (uint32_t i = 0; i < g_by_serial.cap; i++) {
+        const struct rp_tex *x = g_by_serial.vals[i];
+        if (!x) continue;
+        total++;
+        if (!x->g || x->cpu || x->uploaded || x->gpu_written || x->need_init || x->zero_pending || !x->has_src) continue;
+        const tex_t *t = &x->src;
+        int known = 0;
+        for (int s = 0; s < nseen && !known; s++) known = seen[s] == t->serial;
+        if (known) continue;
+        if (nseen < 4096) seen[nseen++] = t->serial;
+        uint64_t lo, hi; tex_window(t, &lo, &hi);
+        uint64_t nz = 0, blocks = 0;
+        for (uint64_t o = lo; o < hi && blocks < 512; o += 4096, blocks++)
+            if (mem_any(t->mem + o, (hi - o) < 4096 ? (hi - o) : 4096)) nz++;
+        int bw = 1, bh = 1; int bpb = nvn_fmt_bpb((int)t->d.format, &bw, &bh);
+        char m[300];
+        snprintf(m, sizeof m,
+                 "填零清单：序号 %llu 目标 %d 格式 %#x（%d×%d×%d 级 %u 块 %dx%d %d bpp）标志 %#x 池标志 %#x：存储 %llu/%llu 块非零（池内 %llu 字节）",
+                 (unsigned long long)t->serial, (int)t->d.target, (unsigned)t->d.format,
+                 (int)t->d.width, (int)t->d.height, (int)t->d.depth, (unsigned)t->d.levels, bw, bh, bpb,
+                 (unsigned)t->d.flags, t->pool ? (unsigned)t->pool->flags : 0u,
+                 (unsigned long long)nz, (unsigned long long)blocks, (unsigned long long)(hi - lo));
+        nvn_plat_log(nz ? NVN_PLAT_LOG_WARN : NVN_PLAT_LOG_INFO, "tex", m);
+        listed++;
+    }
+    if (listed) {
+        char s[160];
+        snprintf(s, sizeof s, "填零清单：本轮新增 %d 张，累计 %d 张，存储 %d 张（存储有非零字节的看 WARN 行）", listed, nseen, total);
+        nvn_plat_log(NVN_PLAT_LOG_WARN, "tex", s);
+    }
+}
+
 // LINEAR 贴图（CPU 写入的字体 / UI 图集；iOS 同名语义见 nvn_mtl.m tex_linear @3756 / tex_linear_needs_upload @3777）。
 // 返回 0 = 不是线性族；1 = 第一批准入（走 CPU 内容路径）；-1 = 线性族但第一批不收（*why 是未接名，调用方记账）。
 // 准入只看排布 / 可访问性 / 真实来源，不看“现在有没有非零字节”——字体引擎可以建图之后才填字形。
@@ -2066,6 +2107,7 @@ static struct rp_tex *deferred_first_use(const tex_t *t, nvn_gpu_cmd c, int plai
 // （rp_res_tex_gone）就查不到了：取不到视图，开通道失败，这一笔绘制被整笔跳过（#205）。NULL = 没有可用的存储（已记账）。
 static struct rp_tex *tex_resolve_locked(const tex_t *t, nvn_gpu_cmd c, int plain) {
     if (!t || !t->serial) return NULL;
+    diag_zero_dump();
     const int tm_ = rp_tm();
     const uint64_t r1_ = tm_ ? res_now() : 0;
     struct rp_tex *x = nvn_hm_get(&g_by_serial, &t->serial);
