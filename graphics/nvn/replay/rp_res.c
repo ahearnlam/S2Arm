@@ -981,8 +981,10 @@ int rp_tex_cpu_written(uint64_t serial) {
 // iOS 按页记 GPU 写的时刻（gpw_*，nvn_mtl.m:3560 一带）；这里先按整张贴图判，页级账随读回路径一起接
 int nvn_be_tex_gpu_owned_since(uint64_t serial, uint64_t stamp) { (void)stamp; return nvn_be_tex_gpu_owned(serial); }
 // TEMP DIAG sonic-text: linear-texture admission/upload probes (debug.s2a.diag_sonic_lin)
-// TEMP DIAG sonic-text: experimental trust-mirror path for plain linear textures (font atlases)
-static int lin_fix_on(void) { static int v = -1; if (v < 0) v = nvn_plat_flag("diag_sonic_linear_fix", 0) != 0; return v; }
+// 纯 LINEAR 贴图按镜像内容上传：玩家包 nvn_plat_flag 恒取 default，原先 default=0 等于永久关闭，
+// CPU_NO_ACCESS 池里的线性贴图（字体图集 / P5R 过场解码中转）首用被填零 → 索尼克菜单文字全透明、
+// Persona 5 Royal（01004B10157F2000）过场动画纯绿。缺省打开，保留 debug 开关供 A/B 回退。
+static int lin_fix_on(void) { static int v = -1; if (v < 0) v = nvn_plat_flag("diag_sonic_linear_fix", 1) != 0; return v; }
 static int lin_fix_ok(const tex_t *t) {
     return lin_fix_on() && t && (t->d.flags & NVN_TEXTURE_FLAGS_LINEAR) &&
            !(t->d.flags & (NVN_TEXTURE_FLAGS_SPARSE | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET)) &&

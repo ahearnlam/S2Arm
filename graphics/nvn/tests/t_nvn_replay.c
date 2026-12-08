@@ -2953,6 +2953,27 @@ static void t_linear_reject(void) {
     nvn_be_sub_commit(); fake_complete(NVN_GPU_DONE_OK);
 }
 
+// CPU 不可访问池里的纯 LINEAR 贴图，首用按镜像内容上传而不是填零。
+// 缺省修复（玩家包 nvn_plat_flag 恒取 default）：索尼克未知边境菜单文字全透明、
+// Persona 5 Royal（01004B10157F2000）过场动画纯绿都出自这条——线性贴图被填零。
+static void t_linear_cpu_no_access_upload(void) {
+    nvn_be_sub_begin();
+    res_fresh(); nvn_unimpl_reset();
+    g_tp.flags = NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS | NVN_MEMORY_POOL_FLAGS_GPU_CACHED;
+    tex_t a = mk_tex(9061, 0x4000, NVN_FORMAT_R8, 8, 4, 1, NVN_TEXTURE_FLAGS_LINEAR);
+    a.d.stride = 8; nvn_tex_layout(&a.d, &a.L); a.mem = g_tmem + a.off;
+    for (int y = 0; y < 4; y++) for (int x = 0; x < 8; x++) a.mem[y * 8 + x] = (uint8_t)(0x10 + y * 8 + x);
+    int n0 = g_nup;
+    CHECK(rp_tex_resolve(&a, &g_fake_cmd) != NULL);
+    CHECK(g_nup == n0 + 1 && nvn_unimpl_kinds() == 0);            // 不报 linear_pool_not_cpu_accessible
+    CHECK(g_up[n0].pitch == 8 && g_up[n0].img == 32);
+    { int same = 1; for (int y = 0; y < 4 && same; y++) for (int x = 0; x < 8; x++)
+        same &= g_up[n0].first[y * 8 + x] == (uint8_t)(0x10 + y * 8 + x);
+      CHECK(same); }                                              // 传的是镜像字节，不是零
+    nvn_be_tex_release(&a); nvn_be_alias_drop_pool(&g_tp);
+    nvn_be_sub_commit(); fake_complete(NVN_GPU_DONE_OK);
+}
+
 // #976：后端没有的两种镜像夹取 → 核心记具名近似、按 MIRROR_CLAMP_TO_EDGE 重建；扩展也没有 → 不给采样器，按后端的名字记未接、红行带原文。
 static void t_samp_mirror_clamp(void) {
     res_fresh(); nvn_unimpl_reset();
@@ -11328,6 +11349,7 @@ int main(int argc, char **argv) {
     t_cpu_rules();
     t_linear_upload();
     t_linear_reject();
+    t_linear_cpu_no_access_upload();
     t_registry();
     t_pool_table();
 #ifdef S2A_TEST_TREG_SCRUB
