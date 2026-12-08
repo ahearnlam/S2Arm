@@ -1041,6 +1041,31 @@ static void t_linear_reject(void) {
     nvn_be_sub_commit(); fake_complete(NVN_GPU_DONE_OK);
 }
 
+// 线性贴图在客体 CPU 不可访问的池里：内容由前端随包拷入 / 驱动写进同一段存储，首用按 CPU 内容上传。
+// 虚拟池（映射出来的保留页）宿主也读不到，照旧填零（负对照）。
+// Persona 5 Royal（01004B10157F2000）过场动画：这块被填零，YUV 全 0 → 纯绿。
+static void t_linear_cpu_no_access_upload(void) {
+    nvn_be_sub_begin();
+    res_fresh(); nvn_unimpl_reset();
+    g_tp.flags |= NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS;
+    tex_t a = mk_tex(57, 0x4000, NVN_FORMAT_R8, 8, 4, 1, NVN_TEXTURE_FLAGS_LINEAR);
+    a.d.stride = 8; nvn_tex_layout(&a.d, &a.L); a.mem = g_tmem + a.off;
+    for (int y = 0; y < 4; y++) for (int x = 0; x < 8; x++) a.mem[y * 8 + x] = (uint8_t)(0x10 + y * 8 + x);
+    int n0 = g_nup;
+    CHECK(rp_tex_resolve(&a, &g_fake_cmd) != NULL && g_nup == n0 + 1 && nvn_unimpl_kinds() == 0);
+    CHECK(g_up[n0].pitch == 8 && g_up[n0].img == 32);
+    { int same = 1; for (int y = 0; y < 4 && same; y++) for (int x = 0; x < 8; x++) same &= g_up[n0].first[y * 8 + x] == (uint8_t)(0x10 + y * 8 + x); CHECK(same); }
+    // 虚拟池：留住负对照，仍填零、不读镜像内容
+    g_tp.flags |= NVN_MEMORY_POOL_FLAGS_VIRTUAL;
+    tex_t b = mk_tex(58, 0x8000, NVN_FORMAT_R8, 8, 4, 1, NVN_TEXTURE_FLAGS_LINEAR);
+    b.d.stride = 8; nvn_tex_layout(&b.d, &b.L); b.mem = g_tmem + b.off; memset(b.mem, 0x5A, (size_t)b.L.size);
+    int n1 = g_nup;
+    CHECK(rp_tex_resolve(&b, &g_fake_cmd) != NULL && g_nup == n1 + 1);
+    CHECK(g_up[n1].first[0] == 0);
+    nvn_be_tex_release(&a); nvn_be_tex_release(&b); nvn_be_alias_drop_pool(&g_tp);
+    nvn_be_sub_commit(); fake_complete(NVN_GPU_DONE_OK);
+}
+
 static void t_registry(void) {
     nvn_be_sub_begin();
     res_fresh(); nvn_unimpl_reset(); int v0 = g_view_creates, vr0 = g_view_releases, s0 = g_samp_creates, sr0 = g_samp_releases;
@@ -3089,6 +3114,7 @@ int main(int argc, char **argv) {
     t_cpu_rules();
     t_linear_upload();
     t_linear_reject();
+    t_linear_cpu_no_access_upload();
     t_registry();
     t_decl_view();
     t_buf_mirror();

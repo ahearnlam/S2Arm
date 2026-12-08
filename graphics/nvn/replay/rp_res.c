@@ -187,7 +187,10 @@ static int linear_class(const tex_t *t, const char **why) {
     if (t->L.layers > 1) { *why = "linear_layers_unsupported"; return -1; }
     if (t->d.samples > 1) { *why = "linear_multisample_unsupported"; return -1; }
     { int bw = 1, bh = 1; if (!nvn_fmt_bpb(t->d.format, &bw, &bh) || bw != 1 || bh != 1) { *why = "linear_compressed_format_unsupported"; return -1; } }
-    if (t->pool->flags & (NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS | NVN_MEMORY_POOL_FLAGS_VIRTUAL)) { *why = "linear_pool_not_cpu_accessible"; return -1; }
+    // 客体 CPU 不可访问的池：线性贴图的内容由前端拷入 / 驱动写进同一段存储，宿主侧仍按线性族收；
+    // 虚拟池是映射出来的保留页，宿主也读不到，照旧拒。
+    if ((t->pool->flags & NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS) && !(t->d.flags & NVN_TEXTURE_FLAGS_LINEAR)) { *why = "linear_pool_not_cpu_accessible"; return -1; }
+    if (t->pool->flags & NVN_MEMORY_POOL_FLAGS_VIRTUAL) { *why = "linear_pool_not_cpu_accessible"; return -1; }
     if (!t->d.width || !t->d.height) { *why = "linear_empty_shape"; return -1; }
     if ((uint64_t)t->off + t->L.size > (uint64_t)t->pool->size) { *why = "linear_range_outside_pool"; return -1; }
     return 1;
@@ -196,6 +199,15 @@ static int linear_class(const tex_t *t, const char **why) {
 // 首次使用时判「存储里是 CPU 写的数据」（nvn_mtl.m tex_cpu_content @3900）。持 g_rmu 调。
 static int cpu_content(const tex_t *t) {
     if (!t->mem || !t->pool || t->d.samples > 1 || t->d.target == NVN_TEXTURE_TARGET_BUFFER) return 0;
+    // 线性贴图（字体 / UI 图集）：内容就在池存储里——随包数据由前端拷入，视频 / 驱动也写在同一段。
+    // 池级「CPU 不可访问」说的是客体 CPU 的权限，不改变这一段的来源。不在这里按线性族判，首次
+    // 使用会走填零，整张图集变空；Persona 5 Royal 的过场动画因此纯绿。
+    if ((t->d.flags & NVN_TEXTURE_FLAGS_LINEAR) && !(t->d.flags & NVN_TEXTURE_FLAGS_SPARSE)) {
+        const char *why = NULL; int lc = linear_class(t, &why);
+        if (lc > 0) return 1;
+        if (lc < 0 && !(t->pool->flags & NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS)) nvn_unimpl("tex", why, t);
+        return 0;
+    }
     if (t->has_layout || nvn_hm_get(&g_cpu_ser, &t->serial)) return 1;   // 随包贴图 / WriteTexels 写过
     uint64_t pk = (uint64_t)(uintptr_t)t->pool;
     int unc = !fmt_compressed(t->d.format) && t->d.target != NVN_TEXTURE_TARGET_3D;
