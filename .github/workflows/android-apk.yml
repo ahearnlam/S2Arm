@@ -53,7 +53,7 @@ jobs:
           mkdir -p "$ANDROID_USER_HOME"
           sudo apt-get update -q
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
-            openjdk-17-jdk-headless python3 curl unzip build-essential perl zip
+            openjdk-17-jdk-headless python3 curl unzip build-essential perl zip meson ninja-build
           sudo mkdir -p "$ANDROID_HOME/cmdline-tools"
           curl -fsSL -o /tmp/clt.zip https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
           sudo unzip -q /tmp/clt.zip -d "$ANDROID_HOME/cmdline-tools"
