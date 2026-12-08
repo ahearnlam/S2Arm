@@ -1107,6 +1107,24 @@ const uint8_t *rp_tex_src(const tex_t *t, uint8_t **part) {
 //   （01007EF00011E000 的 256² R16 地形高度图块，flags=0x40）在那边天然可见；这里是私有图像，要显式上传初始内容，否则图块全零、地形成平面。
 //   初始上传与持续跟踪两种口径都收，只收行距说得清、存储就是池里这一段的颜色格式；被当目标写过之后归 GPU（rp_tex_mark_gpu_written）。=0 回到「内容归 GPU、不传」。
 static int linear_rt_upload_on(void) { return nvn_plat_flag("nvk_linear_upload", 1) != 0; }
+// TEMP DIAG p5r-video (2026-12-08): P5R cutscene video surfaces (LINEAR_RENDER_TARGET + CPU_NO_ACCESS pool).
+//   Evidence: one line per serial rejected here (size/format/flags/pool flags/cpu-written value).
+//   Candidate fix switch linear_rt_cpu_src (default off): when on and the serial is already in the CPU-written set
+//   (decoder/front-end wrote it), let it through and upload it like other linear content.
+static int linear_rt_cpu_src_on(void) { return nvn_plat_flag("linear_rt_cpu_src", 0) != 0; }
+static void diag_p5r_linear_pool(const tex_t *t, int pass) {
+    static uint64_t seen[32]; static int n = 0;
+    for (int i = 0; i < n; i++) if (seen[i] == t->serial) return;
+    if (n >= 32 || !t->serial) return;
+    seen[n++] = t->serial;
+    const void *cs = nvn_hm_get(&g_cpu_ser, &t->serial);
+    char m[288];
+    snprintf(m, sizeof m, "P5R video surface %s ser=%llu %ux%u fmt=%#x flags=%#x pool_flags=%#x cpu_ser=%d",
+        pass ? "pass" : "reject", (unsigned long long)t->serial, (unsigned)t->d.width, (unsigned)t->d.height,
+        (unsigned)t->d.format, (unsigned)t->d.flags, t->pool ? (unsigned)t->pool->flags : 0u,
+        cs ? (int)(uintptr_t)cs : 0);
+    nvn_plat_log(NVN_PLAT_LOG_WARN, "tex", m);
+}
 static int linear_rt_only(const tex_t *t) { return (t->d.flags & NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET) && !(t->d.flags & NVN_TEXTURE_FLAGS_LINEAR); }
 static int linear_class(const tex_t *t, const char **why, int initial) {
     *why = NULL;
@@ -1138,7 +1156,14 @@ static int linear_class(const tex_t *t, const char **why, int initial) {
     { int bw = 1, bh = 1; if (!nvn_fmt_bpb(t->d.format, &bw, &bh) || bw != 1 || bh != 1) { *why = "linear_compressed_format_unsupported"; return -1; } }
     // 客体 CPU 不可访问的池：线性贴图的内容由前端拷入 / 驱动写进同一段存储，宿主侧仍按线性族收；
     //   虚拟池是映射出来的保留页，宿主也读不到，照旧拒。
-    if ((t->pool->flags & NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS) && !(t->d.flags & NVN_TEXTURE_FLAGS_LINEAR)) { *why = "linear_pool_not_cpu_accessible"; return -1; }
+    if ((t->pool->flags & NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS) && !(t->d.flags & NVN_TEXTURE_FLAGS_LINEAR)) {
+        // TEMP DIAG p5r-video: video surfaces carry only LINEAR_RENDER_TARGET in a CPU_NO_ACCESS pool.
+        //   serial already in the CPU-written set + switch on -> let it through (candidate fix);
+        //   otherwise keep rejecting and log one evidence line.
+        const int video_rt = (t->d.flags & NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET) && nvn_hm_get(&g_cpu_ser, &t->serial) != NULL;
+        if (video_rt && linear_rt_cpu_src_on()) diag_p5r_linear_pool(t, 1);
+        else { diag_p5r_linear_pool(t, 0); *why = "linear_pool_not_cpu_accessible"; return -1; }
+    }
     if (t->pool->flags & NVN_MEMORY_POOL_FLAGS_VIRTUAL) { *why = "linear_pool_not_cpu_accessible"; return -1; }
     if (!t->d.width || !t->d.height) { *why = "linear_empty_shape"; return -1; }
     { uint64_t lo, hi; if (!tex_window(t, &lo, &hi)) { *why = "linear_range_outside_pool"; return -1; } }
