@@ -1107,22 +1107,32 @@ const uint8_t *rp_tex_src(const tex_t *t, uint8_t **part) {
 //   （01007EF00011E000 的 256² R16 地形高度图块，flags=0x40）在那边天然可见；这里是私有图像，要显式上传初始内容，否则图块全零、地形成平面。
 //   初始上传与持续跟踪两种口径都收，只收行距说得清、存储就是池里这一段的颜色格式；被当目标写过之后归 GPU（rp_tex_mark_gpu_written）。=0 回到「内容归 GPU、不传」。
 static int linear_rt_upload_on(void) { return nvn_plat_flag("nvk_linear_upload", 1) != 0; }
-// TEMP DIAG p5r-video (2026-12-08): P5R cutscene video surfaces (LINEAR_RENDER_TARGET + CPU_NO_ACCESS pool).
-//   Evidence: one line per serial rejected here (size/format/flags/pool flags/cpu-written value).
-//   Candidate fix switch linear_rt_cpu_src (default off): when on and the serial is already in the CPU-written set
-//   (decoder/front-end wrote it), let it through and upload it like other linear content.
+// TEMP DIAG p5r-video v2 (2026-12-08): P5R cutscene video planes (LINEAR_RENDER_TARGET|COMPRESSIBLE|IMAGE,
+//   R8 Y + RG8 UV, CPU_NO_ACCESS pool). Evidence line per serial: size/off/levels/layers plus a sparse
+//   non-zero sample of the guest storage (tells whether the decoder actually wrote a picture there).
+//   Candidate fix switch linear_rt_cpu_src (default off): video planes pass the pool check and upload as linear.
 static int linear_rt_cpu_src_on(void) { return nvn_plat_flag("linear_rt_cpu_src", 0) != 0; }
+static int p5r_video_plane(const tex_t *t) {
+    return (t->d.flags & NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET) &&
+           (t->d.format == NVN_FORMAT_R8 || t->d.format == NVN_FORMAT_RG8) && t->pool &&
+           (t->pool->flags & NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS);
+}
 static void diag_p5r_linear_pool(const tex_t *t, int pass) {
     static uint64_t seen[32]; static int n = 0;
     for (int i = 0; i < n; i++) if (seen[i] == t->serial) return;
     if (n >= 32 || !t->serial) return;
     seen[n++] = t->serial;
     const void *cs = nvn_hm_get(&g_cpu_ser, &t->serial);
-    char m[288];
-    snprintf(m, sizeof m, "P5R video surface %s ser=%llu %ux%u fmt=%#x flags=%#x pool_flags=%#x cpu_ser=%d",
+    uint64_t lo = 0, hi = t->L.size, nz = 0, samp = 0;
+    if (t->mem && t->pool) tex_window(t, &lo, &hi);
+    if (hi > t->L.size) hi = t->L.size;
+    if (t->mem) for (uint64_t o = lo; o < hi; o += 64) { samp++; if (t->mem[o]) nz++; }
+    char m[400];
+    snprintf(m, sizeof m, "P5R video surface %s ser=%llu %ux%u fmt=%#x flags=%#x pool=%#x cpu_ser=%d size=%llu off=%lld lv=%u lay=%u nz=%llu/%llu",
         pass ? "pass" : "reject", (unsigned long long)t->serial, (unsigned)t->d.width, (unsigned)t->d.height,
         (unsigned)t->d.format, (unsigned)t->d.flags, t->pool ? (unsigned)t->pool->flags : 0u,
-        cs ? (int)(uintptr_t)cs : 0);
+        cs ? (int)(uintptr_t)cs : 0, (unsigned long long)t->L.size, (long long)t->off,
+        (unsigned)t->d.levels, (unsigned)t->L.layers, (unsigned long long)nz, (unsigned long long)samp);
     nvn_plat_log(NVN_PLAT_LOG_WARN, "tex", m);
 }
 static int linear_rt_only(const tex_t *t) { return (t->d.flags & NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET) && !(t->d.flags & NVN_TEXTURE_FLAGS_LINEAR); }
@@ -1157,11 +1167,9 @@ static int linear_class(const tex_t *t, const char **why, int initial) {
     // 客体 CPU 不可访问的池：线性贴图的内容由前端拷入 / 驱动写进同一段存储，宿主侧仍按线性族收；
     //   虚拟池是映射出来的保留页，宿主也读不到，照旧拒。
     if ((t->pool->flags & NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS) && !(t->d.flags & NVN_TEXTURE_FLAGS_LINEAR)) {
-        // TEMP DIAG p5r-video: video surfaces carry only LINEAR_RENDER_TARGET in a CPU_NO_ACCESS pool.
-        //   serial already in the CPU-written set + switch on -> let it through (candidate fix);
-        //   otherwise keep rejecting and log one evidence line.
-        const int video_rt = (t->d.flags & NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET) && nvn_hm_get(&g_cpu_ser, &t->serial) != NULL;
-        if (video_rt && linear_rt_cpu_src_on()) diag_p5r_linear_pool(t, 1);
+        // TEMP DIAG p5r-video v2: video planes pass the pool check when the switch is on (the decoder wrote
+        //   them from the host, so they may carry no CPU-written mark); everything else is rejected as before.
+        if (linear_rt_cpu_src_on() && p5r_video_plane(t)) diag_p5r_linear_pool(t, 1);
         else { diag_p5r_linear_pool(t, 0); *why = "linear_pool_not_cpu_accessible"; return -1; }
     }
     if (t->pool->flags & NVN_MEMORY_POOL_FLAGS_VIRTUAL) { *why = "linear_pool_not_cpu_accessible"; return -1; }
