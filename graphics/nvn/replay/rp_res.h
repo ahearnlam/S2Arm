@@ -181,6 +181,10 @@ nvn_gpu_samp rp_sampler_for_query(void);
 nvn_gpu_pool_table rp_pool_table(nvn_gpu_cmd c, int samp, int base, uint32_t n, uint8_t dtt, uint8_t dcls, const char **why);
 // 这张贴图的内容从此以 GPU 为准（当了渲染目标 / 被拷贝写 / 被着色器写）：不再从游戏内存重传。
 void rp_tex_mark_gpu_written(const tex_t *t);
+// 取证（#2853）：按存储段记账——这段内存有没有被宿主 GPU 写过（渲染目标绑定 / 清零 / 拷贝目的 / 计算写都汇到上面两个标记）。
+//   0 = 没被写过（存储是权威内容）；1 = 被写过（*ser = 第一条命中的贴图序号）；2 = 没记账 / 溢出（说不清）。
+//   只在 debug.s2a.texseg=1 时记账；开关关着时一律 2。线程：任意（内部取锁）。
+int rp_seg_written(const tex_t *t, uint64_t *ser);
 // 提交末尾（这次提交里的 GPU 写都录完之后，rp_exec.c 交主段前）：GPU 写进「CPU 可见」贴图的内容要落回游戏内存的，各级拷进暂存缓冲（rp_res.c gland_*）。线程：[提交]
 void rp_tex_gland_flush(nvn_gpu_cmd c);
 void rp_tex_mark_gpu_written_multi(const tex_t *const *ts, int n);   // 一次持锁标记通道里的全部附件
