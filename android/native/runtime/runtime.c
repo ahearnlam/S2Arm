@@ -289,6 +289,15 @@ static int run_common(const struct s2a_android_runtime_request *r,
             setenv("DM_NVN_WIDE_Q16", "1", 1);
             fprintf(stderr, "[s2a] 调试：16:9 构建器宽度查询按 2346 放大（DM_NVN_WIDE_Q16=1）\n");
         }
+        {   char qv2[PROP_VALUE_MAX] = {0};
+            if (__system_property_get("debug.s2a.wq_crop", qv2) > 0 && qv2[0] == '1' && !getenv("DM_NVN_WQ_CROP")) setenv("DM_NVN_WQ_CROP", "1", 1);
+        }
+        {   char qv2[PROP_VALUE_MAX] = {0};
+            if (__system_property_get("debug.s2a.wq_vp", qv2) > 0 && qv2[0] == '1' && !getenv("DM_NVN_WQ_VP")) setenv("DM_NVN_WQ_VP", "1", 1);
+        }
+        {   char qv2[PROP_VALUE_MAX] = {0};
+            if (__system_property_get("debug.s2a.wq_sc", qv2) > 0 && qv2[0] == '1' && !getenv("DM_NVN_WQ_SC")) setenv("DM_NVN_WQ_SC", "1", 1);
+        }
     }
     s2a_caps_apply(r->services.game_data_dir);
     s2a_game_defaults_apply(r->module_dir, r->services.game_data_dir);   // 逐款缺省：清单之后、未设才写（模块目录 = main.npdm / 随行表所在；清单目录判杠杆）
