@@ -1029,6 +1029,50 @@ int rp_res_frec_wstamp(const tex_t *t, uint32_t *wev, uint64_t *fw_draw, uint64_
     pthread_mutex_unlock(&g_rmu);
     return r;
 }
+// ---------- 取证（#2853）：宿主 GPU 写过的存储段 ----------
+// 判据（维护方 2026-12-09）：按内存段记，不按贴图对象记。这段以前被别的贴图对象当过渲染目标 / 复制目的地 → 存储里是陈旧内容；
+//   没被写过 → 存储就是权威内容。记账点就是 rp_tex_mark_gpu_written（绑定为目标、清零、拷贝目的、计算写都汇到这里）。
+//   只在 debug.s2a.texseg=1 时记账；同池区间按相交 / 相邻合并，池表或区间溢出时回答「说不清」。
+enum { SEG_POOLS_MAX = 24, SEG_IV_MAX = 128 };
+typedef struct { const void *pool; int n, ovf; struct { uintptr_t a, e; uint64_t ser; } iv[SEG_IV_MAX]; } seg_pool;
+static seg_pool g_segp[SEG_POOLS_MAX]; static int g_segnp, g_seg_pools_ovf, g_seg_flag = -1;
+static int seg_on(void) {   // 首次读过就锁住：中途打开会让之前的写没记账，回答会错
+    if (g_seg_flag < 0) g_seg_flag = nvn_plat_flag("texseg", 0) != 0;
+    return g_seg_flag;
+}
+static void seg_note_locked(const tex_t *t) {   // 持 g_rmu 调
+    if (!seg_on() || !t || !t->pool || !t->mem || !t->L.size) return;
+    const uintptr_t a = (uintptr_t)t->mem, e = a + (uintptr_t)t->L.size;
+    seg_pool *p = NULL;
+    for (int i = 0; i < g_segnp; i++) if (g_segp[i].pool == (const void *)t->pool) { p = &g_segp[i]; break; }
+    if (!p) {
+        if (g_segnp >= SEG_POOLS_MAX) { if (!g_seg_pools_ovf++) nvn_plat_log(NVN_PLAT_LOG_INFO, "texseg", "段账本：池表满，之后的池不记（回答说不清）"); return; }
+        p = &g_segp[g_segnp++];
+        memset(p, 0, sizeof *p); p->pool = (const void *)t->pool;
+    }
+    for (int k = 0; k < p->n; k++) if (a <= p->iv[k].e && p->iv[k].a <= e) {   // 相交或相邻：并成一段
+        if (a < p->iv[k].a) p->iv[k].a = a;
+        if (e > p->iv[k].e) p->iv[k].e = e;
+        return;
+    }
+    if (p->n >= SEG_IV_MAX) { if (!p->ovf++) nvn_plat_log(NVN_PLAT_LOG_INFO, "texseg", "段账本：单池区间满，之后的写不记（回答说不清）"); return; }
+    p->iv[p->n].a = a; p->iv[p->n].e = e; p->iv[p->n].ser = t->serial; p->n++;
+}
+int rp_seg_written(const tex_t *t, uint64_t *ser) {
+    if (!seg_on() || !t || !t->pool || !t->mem || !t->L.size) return 2;
+    const uintptr_t a = (uintptr_t)t->mem, e = a + (uintptr_t)t->L.size;
+    int r = 0, found = 0;
+    pthread_mutex_lock(&g_rmu);
+    for (int i = 0; i < g_segnp; i++) if (g_segp[i].pool == (const void *)t->pool) {
+        found = 1;
+        if (g_segp[i].ovf) r = 2;
+        for (int k = 0; k < g_segp[i].n; k++)
+            if (a < g_segp[i].iv[k].e && g_segp[i].iv[k].a < e) { r = 1; if (ser) *ser = g_segp[i].iv[k].ser; break; }
+    }
+    pthread_mutex_unlock(&g_rmu);
+    if (!found && g_seg_pools_ovf) return 2;
+    return r;
+}
 static void mark_gpu_written_locked(const tex_t *t, int lwb_on) {
     struct rp_tex *x = nvn_hm_get(&g_by_serial, &t->serial);
     frec_wstamp(x);
@@ -1038,6 +1082,7 @@ static void mark_gpu_written_locked(const tex_t *t, int lwb_on) {
         if (!x->gpu_written && g_pool_delta_on == 1) pool_image_wake_locked(x->g);
         tex_bytes_drop(x); x->gpu_written = 1; x->cpu = 0; x->wrote = rp_sub_serial() + 1;
     }
+    seg_note_locked(t);   // 取证（#2853）：这笔 GPU 写落到哪段存储
     if (lwb_on) linear_wb_note(t, x);   // 线性小渲染目标：提交末尾回写游戏内存（见 linear_wb_*）
 }
 void rp_tex_mark_gpu_written(const tex_t *t) {
