@@ -167,8 +167,63 @@ static int pool_find_fast(pool_tls *const t, uint64_t addr, uint64_t len, const 
     t->fast_hits++;
     return 1;
 }
+// ---------- 取证（#2853）：线性渲染目标「刚创建 / 内容变了」两个时刻的存储读数 ----------
+// 维护方判据（2026-12-09）：按内存段看这段存储有没有被宿主 GPU 写过；没写过时存储就是权威内容。
+//   创建那一刻记下前 8 字节 / 非零字节数 / 整段哈希 / 同段以前有没有被 GPU 写过；之后每 16 帧重读，
+//   内容一变就再打一行（带创建时的读数），「刚创建」和「文字已显示」两个时刻直接对得上。
+//   只在 debug.s2a.texseg=1 时工作。
+enum { GLYPH_MAX = 64 };
+static struct { uint64_t serial; const uint8_t *mem, *pool_mem; uint64_t lo, hi, nz, hash; char f8[17]; } g_glyph[GLYPH_MAX];
+static int g_nglyph, g_glyph_full;
+static uint64_t span_fnv(const uint8_t *p, uint64_t n) {
+    uint64_t h = 0xcbf29ce484222325ull;
+    for (uint64_t i = 0; i < n; i++) { h ^= p[i]; h *= 0x100000001b3ull; }
+    return h;
+}
+static void span_head(const uint8_t *p, uint64_t n, char f8[17], uint64_t *nz) {   // 前 8 字节十六进制 + 非零字节数
+    static const char hx[] = "0123456789abcdef";
+    *nz = 0;
+    for (uint64_t i = 0; i < 8; i++) { const uint8_t v = i < n ? p[i] : 0; f8[i * 2] = hx[v >> 4]; f8[i * 2 + 1] = hx[v & 15]; }
+    f8[16] = 0;
+    for (uint64_t i = 0; i < n; i++) *nz += p[i] != 0;
+}
+// 存储落在池内的那段（同 rp_res.c tex_window；池外那段可能没映射，不读）
+static void span_window(const tex_t *t, uint64_t *lo, uint64_t *hi) {
+    const uint64_t n = t->L.size;
+    if (!t->pool) { *lo = 0; *hi = n; return; }
+    const uint64_t before = t->off < 0 ? (uint64_t)0 - (uint64_t)t->off : 0;
+    const uint64_t at = t->off < 0 ? 0 : (uint64_t)t->off;
+    const uint64_t room = at < t->pool->size ? t->pool->size - at : 0;
+    *lo = before < n ? before : n;
+    *hi = room < n - *lo ? *lo + room : n;
+}
+static void glyph_snap(const tex_t *t) {
+    uint64_t lo, hi; span_window(t, &lo, &hi);
+    char f8[17]; uint64_t nz; span_head(t->mem + lo, hi - lo, f8, &nz);
+    const uint64_t hash = span_fnv(t->mem + lo, hi - lo);
+    uint64_t wser = 0; const int w = rp_seg_written(t, &wser);
+    char b[320];
+    snprintf(b, sizeof b, "字形创建 ser=%llu 地址=%p 池内=%llu+%llu 前8=%s 非零=%llu 以前宿主写过=%s(ser=%llu) 池=%#x 池址=%p 池字节=%#llx",
+             (unsigned long long)t->serial, (void *)t->mem, (unsigned long long)lo, (unsigned long long)(hi - lo), f8,
+             (unsigned long long)nz, w == 0 ? "无" : w == 1 ? "有" : "说不清", (unsigned long long)wser,
+             t->pool ? (unsigned)t->pool->flags : 0u, t->pool ? (void *)t->pool->mem : NULL,
+             t->pool ? (unsigned long long)t->pool->size : 0ull);
+    nvn_plat_log(NVN_PLAT_LOG_INFO, "texseg", b);
+    if (g_nglyph >= GLYPH_MAX) { if (!g_glyph_full++) nvn_plat_log(NVN_PLAT_LOG_INFO, "texseg", "字形表满，之后的只打创建行"); return; }
+    {   __typeof__(g_glyph[0]) *s = &g_glyph[g_nglyph++];
+        s->serial = t->serial; s->mem = t->mem; s->pool_mem = t->pool ? t->pool->mem : NULL;
+        s->lo = lo; s->hi = hi; s->nz = nz; s->hash = hash; memcpy(s->f8, f8, sizeof s->f8); }
+}
 void nvn_be_pool_add(const void *mem, uint64_t size) {
     if (!mem || !size) return;
+    if (nvn_plat_flag("texseg", 0)) {   // 建池那一刻这块内存的头部读数：建池前 CPU 写入的字形会在这里显出来
+        const uint8_t *p = (const uint8_t *)mem; const uint64_t n = size < (1u << 16) ? size : (1u << 16);
+        char f8[17]; uint64_t nz; span_head(p, n, f8, &nz);
+        char b[200];
+        snprintf(b, sizeof b, "建池 地址=%p 字节=%#llx 前8=%s 非零=%llu/%llu", mem, (unsigned long long)size, f8,
+                 (unsigned long long)nz, (unsigned long long)n);
+        nvn_plat_log(NVN_PLAT_LOG_INFO, "texseg", b);
+    }
     pthread_mutex_lock(&g_mu);
     if (pool_reserve_locked()) {
         uint64_t b = (uint64_t)(uintptr_t)mem;
@@ -254,6 +309,7 @@ static _Atomic uint64_t g_tex_init_n, g_tex_rel_n;
 void nvn_be_tex_init(const tex_t *t) {
     if (!t->serial) return;
     atomic_fetch_add(&g_tex_init_n, 1);
+    if (nvn_plat_flag("texseg", 0) && (t->d.flags & NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET) && t->mem && t->L.size) glyph_snap(t);
     pthread_mutex_lock(&g_mu);
     if (!g_tex_live_inited) { nvn_hm_init(&g_tex_live, 8); g_tex_live_inited = 1; }
     nvn_hm_put(&g_tex_live, &t->serial, (void *)1);
@@ -269,7 +325,26 @@ void nvn_be_tex_release(tex_t *t) {
 }
 int rp_tex_live_n(void) { pthread_mutex_lock(&g_mu); int n = g_tex_live_inited ? (int)g_tex_live.n : 0; pthread_mutex_unlock(&g_mu); return n; }
 void nvn_be_tex_counters(uint64_t *init, uint64_t *rel) { if (init) *init = atomic_load(&g_tex_init_n); if (rel) *rel = atomic_load(&g_tex_rel_n); }
-void nvn_be_tex_tick(uint64_t frame) { (void)frame; }
+void nvn_be_tex_tick(uint64_t frame) {
+    if (!g_nglyph || (frame & 15) || !nvn_plat_flag("texseg", 0)) return;   // 每 16 帧
+    for (int i = 0; i < g_nglyph; i++) {
+        const uint8_t *pm = NULL; uint64_t ps = 0;
+        pthread_mutex_lock(&g_mu);
+        const int live = pool_find_locked((uint64_t)(uintptr_t)(g_glyph[i].mem + g_glyph[i].lo), g_glyph[i].hi - g_glyph[i].lo, &pm, &ps) && pm == g_glyph[i].pool_mem;
+        pthread_mutex_unlock(&g_mu);
+        (void)ps;
+        if (!live) continue;   // 池已注销：那段可能不再映射，不读
+        const uint8_t *p = g_glyph[i].mem + g_glyph[i].lo; const uint64_t n = g_glyph[i].hi - g_glyph[i].lo;
+        char f8[17]; uint64_t nz; span_head(p, n, f8, &nz);
+        const uint64_t h = span_fnv(p, n);
+        if (h == g_glyph[i].hash) continue;
+        char b[240];
+        snprintf(b, sizeof b, "字形变化 ser=%llu 前8=%s 非零=%llu（创建时 前8=%s 非零=%llu）",
+                 (unsigned long long)g_glyph[i].serial, f8, (unsigned long long)nz, g_glyph[i].f8, (unsigned long long)g_glyph[i].nz);
+        nvn_plat_log(NVN_PLAT_LOG_INFO, "texseg", b);
+        g_glyph[i].hash = h; g_glyph[i].nz = nz; memcpy(g_glyph[i].f8, f8, sizeof g_glyph[i].f8);
+    }
+}
 int nvn_be_tex_from_gl(void *t, uint32_t gl_name) { (void)t; (void)gl_name; UN("tex_from_gl"); return 0; }
 void nvn_be_xv_window_tex(uint64_t serial) { (void)serial; }   // 跨提交有效性账本随通道规划接
 
