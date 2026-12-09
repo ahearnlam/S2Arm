@@ -110,6 +110,9 @@ PLAT_ASM_SYM(xs_argcopy_done):
     PLAT_ASM_ADRP(x14, PLAT_ASM_SYM(g_s2a_dbg_guest_lr))
     PLAT_ASM_ADD(x14, PLAT_ASM_SYM(g_s2a_dbg_guest_lr))
     str x30, [x14]
+    PLAT_ASM_ADRP(x14, PLAT_ASM_SYM(g_s2a_dbg_guest_sp))
+    PLAT_ASM_ADD(x14, PLAT_ASM_SYM(g_s2a_dbg_guest_sp))
+    str x17, [x14]
     blr x16
     // 惰性取核钩子（10-30）：只有这条路径回客体代码（下面 ret 之后就是客体代码）；1: br x16 的尾跳不回，故不挂。
     //   x13 是 caller-saved、被 blr 打掉了，这里一律用 sp 寻址。
