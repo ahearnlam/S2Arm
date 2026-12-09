@@ -307,6 +307,12 @@ static int run_common(const struct s2a_android_runtime_request *r,
         {   char qv4[PROP_VALUE_MAX] = {0};
             if (__system_property_get("debug.s2a.wq_vidbox", qv4) > 0 && qv4[0] == '1' && !getenv("DM_NVN_WQ_VIDBOX")) setenv("DM_NVN_WQ_VIDBOX", "1", 1);
         }
+        {   char qv5[PROP_VALUE_MAX] = {0};
+            if (__system_property_get("debug.s2a.wq_vidskip", qv5) > 0 && qv5[0] == '1' && !getenv("DM_NVN_WQ_VIDSKIP")) setenv("DM_NVN_WQ_VIDSKIP", "1", 1);
+        }
+        {   char qv5[PROP_VALUE_MAX] = {0};
+            if (__system_property_get("debug.s2a.wq_vidfull", qv5) > 0 && qv5[0] == '1' && !getenv("DM_NVN_WQ_VIDFULL")) setenv("DM_NVN_WQ_VIDFULL", "1", 1);
+        }
     }
     s2a_caps_apply(r->services.game_data_dir);
     s2a_game_defaults_apply(r->module_dir, r->services.game_data_dir);   // 逐款缺省：清单之后、未设才写（模块目录 = main.npdm / 随行表所在；清单目录判杠杆）
