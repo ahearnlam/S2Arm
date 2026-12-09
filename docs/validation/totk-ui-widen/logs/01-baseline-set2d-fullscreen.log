@@ -1,0 +1,976 @@
+[s2a] Android 会话日志：session=1 pid=15323 uuid=- file=/data/data/org.s2arm.android.w2/files/user/0/saves/0100F2C0115B6000/ryujinx-android/host-1-15323-S3Vykn.log
+[s2a] 日志直取：在听 s2arm-log.org.s2arm.android.w2:game（只认 adb shell 对端；android/tools/game_log_pull.py 取）
+[s2a] Android 自检：持有窗口 0x1000000000 +73728 MB｜物理内存 15084 MB｜当前可用 9055 MB（瞬时估计，非单进程硬上限）｜进程 RSS 232 MB
+[s2a] graphics selection state dir: /data/data/org.s2arm.android.w2/files/user/0/saves/0100F2C0115B6000/ryujinx-android
+[s2a] vk BC route: native=0xffff compute=0x0000
+[s2a] vk depth route: D24S8->native X8D24->native
+[s2a] vk vertex divisor: enabled=1 max=65535
+[s2a] vk sampler minmax: enabled=1 image_mapping=1
+[s2a] vk packed16 route: 4444=1 fallback=0x06
+[s2a] vk placed map: ext=1 map2=1 placed=1 range=0 unmap_reserve=1 align=4096 max_alloc=1073741824（只查未启用）
+[s2a] PrintGpuInformation: Adreno (TM) 840 (Vulkan v1.4.295, Driver: Qualcomm Driver Build: c68cddd35e, I5623c5269d, 1785403797
+Date: 07/30/26
+Compiler Version: E031.50.19.29
+Driver Branch: 
+)
+[s2a] graphics selection: direct (direct committed before relocation), devices=1 queues=1 workers=0 consumers=0
+[s2a] 直连安全网：上次起局 1 次没有失败证据（被外部结束 / 玩家退出），不计
+[s2a] 直连安全网：此前连续失败 0 次（满 3 次起局前提示）
+[s2a] 调试：debug.s2a.widen=1 强制开满屏（S2A_WIDEN_CAPS=1）
+[s2a] 调试：宽屏点表 87 字节：main:0xce3cc8,main:0xf22688,main:0xfe3ef4,main:0xfe3f08,main:0xfe403c,main:0x1,main:0x1
+[s2a] 调试：16:9 构建器宽度查询按 2346 放大（DM_NVN_WIDE_Q16=1）
+[s2a] 能力清单：60 帧清单值 0（原因：原帧率：有社区帧率补丁、本构建号没有逻辑速度同局 A/B 绿（补丁照样进包，玩家可手动开））——不替玩家开，本局 60 帧关（游戏原本帧率）
+[s2a] 键号 K18=18446744071562067998 KTLS=18446744071562067999 KTLR=18446744071562068000 KGATE=18446744071562068001
+[s2a] main: 门 0 个，PATCH_OFF 0x3af0000
+[s2a] 社区补丁：main fps:d6ca8eb1623f1ccf（fps · Experimental local static 60 FPS port. Not a dynamic FPS fix. · 许可 未声明）开
+[s2a] 金手指：main 编进包 162 条（缺省关，局内逐条开关）
+[s2a] main: APK 基址 0x6d70af4000 大小 0x450c000
+[s2a] subsdk0: 门 0 个，PATCH_OFF 0x680000
+[s2a] subsdk0: APK 基址 0x6d79820000 大小 0x6f0000
+[s2a] sdk: 门 106 个，PATCH_OFF 0xc60000
+[s2a] sdk: APK 基址 0x6d77c7e000 大小 0xdd0000
+[s2a] main: 无定义弱符号 glslcCompilePreSpecialized 置 0（槽 main+0x396eff8、数据）
+[s2a] main: 无定义弱符号 glslcCompileSpecialized 置 0（槽 main+0x396f000、数据）
+[s2a] main: 无定义弱符号 glslcInitialize 置 0（槽 main+0x396f008、数据）
+[s2a] main: 无定义弱符号 glslcFinalize 置 0（槽 main+0x396f010、数据）
+[s2a] main: 无定义弱符号 glslcCompile 置 0（槽 main+0x396f018、数据）
+[s2a] main: 无定义弱符号 glslcGetVersion 置 0（槽 main+0x396f020、数据）
+[s2a] main: 无定义弱符号 glslcSetAllocator 置 0（槽 main+0x396f028、数据）
+[s2a] main: 无定义弱符号 glslcGetDefaultOptions 置 0（槽 main+0x396f030、数据）
+[s2a] [nvn] 545 non-command-buffer implementations now enter through the host-stack stub
+[s2a] main: 重定位 relative=499078 abs/glob=1421 jump=650（libc 直通 0，无定义弱符号置 0 8）
+[s2a] subsdk0: 重定位 relative=3424 abs/glob=11832 jump=3817（libc 直通 0，无定义弱符号置 0 0）
+[s2a] sdk: 重定位 relative=15013 abs/glob=11214 jump=7832（libc 直通 0，无定义弱符号置 0 0）
+[s2a] nn::ro 交接：游戏 SDK 不导出 RoModule::Initialize，sdk 的 LoadModule 里也没认出单独的初始化（LoadModule 里没有解析动态段的函数），自动装载表留空（LookupSymbol 查不到符号）
+[s2a] nn::ro 交接：自动装载表 0 个模块（RoModule::Initialize 没有，表留空），交接全局写了 4 处；懒绑定交接 0 个模块（入口字段 +0xc8）
+[s2a] 地址需求：别名区未测，普通堆 3284 MiB 优先（表里的值），别名区让到 63 GiB
+[s2a] Android 窗口收到前 69942 MB，尾部 3786 MB 归还系统
+[mirror] [开局] 开关关（s2arm.mirror=off）：未建镜像，无映射 / 无分配 / 世代号不变
+[s2a] 地址余量：窗口 0x1000000000 起布局用 69942 MB（标准布局要 69942 MB）；低区空洞合计 65226 MB、最大一块 61440 MB
+[s2a] NPDM：核掩码 0x7 优先级掩码 0xffffffff0000000
+[s2a] NPDM 许可 50 个系统调用，除真值（Ryujinx）也没有的 0x20 0x28 0x2f 外全部已实现
+[s2a] 布局：程序号 0100f2c0115b6000 类型 3 SystemResourceSize 0x1800000｜别名 0x10001fc000+0xfbfe08000 堆 0x2040200000+0xcd400000 栈 0x1fc0200000+0x80000000 TLS/IO 0x1000000000+0x1fc000 可随机 0x1fc0200000+0x153400000
+[s2a] 主线程栈 0x2040100000 +0x100000
+[track] 拦写模拟：开（缺省；S2A_TRACK_EMUL_STORE=0 关）——写到 GPU 改过子页、不碰 GPU 改过字节的写在缺页里替游戏做，不回写不等 GPU
+[s2a] 低区账：登记使用者 1「写跟踪快照池」（不可腾退）
+[track] 精确写跟踪：宿主页 0x1000，子页 0x1000，1 子页 / 页，快照槽每块 8192、按需增到 8 块；首块在低区（宿主高位区 0-0）
+[s2a] 社区补丁：帧率类 1 份，全关
+[s2a] nvk gpu: 两级回放优化=1（debug.s2a.nvk_dq_opt；wake_kb=0）
+[s2a] nvk gpu: 子组运算支持的阶段 0xf0（设备报 0xf0）
+[s2a-capacity] role=1 tid=15463 boot_us=183909812143 mode=split allowed=0,1,2,3,4,5,6,7 requested=0,1,2,3,4,5 actual=0,1,2,3,4,5 capacity=762..1024 apply=verified errno=0
+[s2a] nvk gpu: report_ts 自校：驱动校准对与查询计数器零点差 95.429 毫秒，换算加修正（探针窗口 163 微秒）
+[s2a] nvk gpu: GPU 时间：每段首尾各一个时间戳（有效位 48、每计数 52.083 纳秒）
+[s2a] nvk gpu: 管线缓存：读到旧文件 19408244 字节（22.5 ms）
+[s2a] nvk warm: nvk warm：预热线程已起（debug.s2a.nvk_warm=1；设 0 关）
+[s2a] nvk gpu: 交换链：驱动最少 4 张、最多 64 张，要 4 张；preTransform=0x8 current=0x8 extent=1200x2608 logical=2608x1200 nvk_prerot=1
+[s2a] direct session active: compiler bound, engine activated
+[s2a] direct session status: state=1 blockers=0 error=0
+[s2a] GPU caps: writebackRequireProvider=True, vulkanMinimum=0x401000, unsupportedMessage=此设备的 Vulkan 版本过低，需要 Vulkan 1.1 或更高版本。
+[s2a] direct owner loop started: provider.poll is driven by the managed owner
+[s2a] direct composition: managed GPU disabled, guest graphics go through the native direct table
+[s2a] 音频驱动登记：AAudio
+[起局] 服务：C# 运行时起 +738.0 ms（本段 655.5 ms，Android CLOCK_BOOTTIME）
+[s2a] 宽屏：放开（来源：包内能力清单开（发布缺省开，未必验证过）），屏幕宽 2346
+[起局] 服务：渲染器建 +738.6 ms（本段 0.6 ms，Android CLOCK_BOOTTIME）
+[S2A 内存] 起局：GC 堆 0 MB、已提交 0 MB、分堆（上次回收后）SOH 0 MB / LOH 0 MB / POH 0 MB、峰值 0 MB / 0 MB / 0 MB、GC 认定可用上限 15084 MB、高负载阈值 13575 MB、内存负载 5882 MB；进程足迹 383 MB、系统给本进程剩余 取不到（当前平台不提供此指标）；GC 次数 1 / 0 / 0（0 / 1 / 2 代）、累计停顿 0 ms、累计分配 0 MB；GCSegmentSize 未设、服务器 GC 否、GCHeapHardLimit 未设、GCHeapHardLimitPercent 未设
+[起局] 服务：时区 / 字体 / 系统数据 +738.9 ms（本段 0.4 ms，Android CLOCK_BOOTTIME）
+00:00:00.000 |W| Application SetUpLogsDir: Logging directory could not be created '/[redacted]/.config/Ryujinx/Logs'
+00:00:00.025 |I| ServiceFs CommitLocked: 存档提交 #1：/[redacted]/[redacted]/org.s2arm.android.w2/files/user/0/saves/0100F2C0115B6000/ryujinx-android/bis/system/save/8000000000000000 克隆 + 原子交换 9.4 ms
+00:00:00.031 |I| ServiceFs CommitLocked: 存档提交 #2：/[redacted]/[redacted]/org.s2arm.android.w2/files/user/0/saves/0100F2C0115B6000/ryujinx-android/bis/system/save/8000000000000000 克隆 + 原子交换 3.1 ms
+[起局] 服务：Ryujinx Switch 建（Horizon 服务线程起） +783.4 ms（本段 44.4 ms，Android CLOCK_BOOTTIME）
+[起局] 服务：内容表 / 分发器就绪 +784.0 ms（本段 0.6 ms，Android CLOCK_BOOTTIME）
+S2A 程序元数据：程序号 0100F2C0115B6000，NACP SaveDataOwnerId 0x0100F2C0115B6000、PresenceGroupId 0x0100F2C0115B6000；ACI 版本 1 权限 0x4000000000000000，内容属主 无，存档属主 1 个：0x01007EF00011E000（读）；ACID 版本 1 权限 0x4000000000000000，内容属主号范围 0x0000000000000000–0x0000000000000000，存档属主号范围 0x0000000000000000–0x0000000000000000，列出内容属主 0 个，列出存档属主 0 个
+[S2A 系统数据] 0100000000000823 在 MountSystemData
+[起局] 服务：npdm / NACP 读、等 Horizon 服务就绪 +784.5 ms（本段 0.5 ms，Android CLOCK_BOOTTIME）
+00:00:00.045 |I| Application .ctor: metaLoader: LibHac.Loader.MetaLoader
+[起局] 服务：RomFS 单一 IMG +823.0 ms（本段 38.5 ms，Android CLOCK_BOOTTIME）
+[S2A DLC] 登记 0 个已拥有：
+00:00:00.084 |I| Application EnsureSaveData: Ensuring required savedata exists.
+[起局] 服务：存档 +823.7 ms（本段 0.7 ms，Android CLOCK_BOOTTIME）
+[起局] 服务：显卡登记进程（着色器缓存） +823.9 ms（本段 0.3 ms，Android CLOCK_BOOTTIME）
+[起局] 服务：arp 登记 +823.9 ms（本段 0.0 ms，Android CLOCK_BOOTTIME）
+S2A 应用登记：程序号 0100F2C0115B6000、pid 81、塞尔达传说 王国之泪 1.4.3
+[s2a] C# 入口已登记
+00:00:00.085 |I| Hid Configure: Configured Controller ProController to Player1
+00:00:00.085 |I| S2A.HID Hid SetupNpad: Connected Controller ProController to Player1
+[输入反馈] hooks rumble_pair=True stop=True session=True motion=True motion_pair=False motion_burst=False motion_enable=True mouse=False player=0 session=5570671264080592897 permit=True
+[起局] 服务：输入泵与渲染循环起 +826.5 ms（本段 2.5 ms，Android CLOCK_BOOTTIME）
+[s2a] 游戏显示宽高比：Surface 2608x1200 → 2.1722（高度按主机模式）
+[s2a] Android services start: v2=1 rc=0 state=2 error=0
+金手指：2 份文件、261 条，开着 0 条（主程序构建号 277178b7dba1b6d4949a84778d4abc58）
+[s2a-capacity] role=0 tid=15549 boot_us=183909974161 mode=split allowed=0,1,2,3,4,5,6,7 requested=7 actual=7 capacity=762..1024 apply=verified errno=0
+[起局] 游戏主线程起 +834.5 ms（本段 8.0 ms，Android CLOCK_BOOTTIME）
+[s2a] >>> nnosInitialize
+[s2a] GetInfo 首次：类型 11 子号 2 → 0x53fc582c0d3723a4（5771454759123 MB）
+[s2a] 虚拟核：关（游戏线程即宿主线程、不限同核并发）——缺省；S2A_CORES=0 关、=1 全部参与、=ondemand 按需
+[s2a] GetInfo 首次：类型 4 子号 0 → 0x2040200000（132098 MB）
+[s2a] GetInfo 首次：类型 5 子号 0 → 0xcd400000（3284 MB）
+[s2a] GetInfo 首次：类型 2 子号 0 → 0x10001fc000（65537 MB）
+[s2a] GetInfo 首次：类型 3 子号 0 → 0xfbfe08000（64510 MB）
+[s2a] GetInfo 首次：类型 12 子号 0 → 0x1fc0200000（130050 MB）
+[s2a] GetInfo 首次：类型 13 子号 0 → 0x153400000（5428 MB）
+[s2a] GetInfo 首次：类型 14 子号 0 → 0x1fc0200000（130050 MB）
+[s2a] GetInfo 首次：类型 15 子号 0 → 0x80000000（2048 MB）
+[s2a] GetInfo 首次：类型 28 子号 0 → 0（0 MB）
+[s2a] GetInfo 首次：类型 22 子号 0 → 0x4ed0000（78 MB）
+[s2a] GetInfo 首次：类型 21 子号 0 → 0xcbd00000（3261 MB）
+[s2a] >>> nninitInitializeSdkModule
+[s2a] GetInfo 首次：类型 0 子号 0 → 0x7（0 MB）
+[s2a] GetInfo 首次：类型 16 子号 0 → 0x1800000（24 MB）
+【桩】ServiceAm GetAppletResourceUserId: Stubbed.
+[s2a] 读时钟闸：关（缺省，S2A_TICK_WAIT=1 开）（同一调用点连续读时钟满 2 ms 后每次最多睡 250 µs）
+00:00:00.108 |S| ServiceAm GetAppletResourceUserId: Stubbed. {appletResourceUserId: 1}
+【桩】ServiceAm AcquireForegroundRights: Stubbed. 
+00:00:00.108 |S| ServiceAm AcquireForegroundRights: Stubbed. 
+00:00:00.108 |S| ServiceAm SetFocusHandlingMode: Stubbed. {notify: False ; background: False ; suspend: True}
+[s2a-capacity] child tid=15551 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+【桩】ServiceAm SetFocusHandlingMode: Stubbed.
+【桩】ServiceAm SetOutOfFocusSuspendingEnabled: Stubbed.
+00:00:00.109 |S| ServiceAm SetOutOfFocusSuspendingEnabled: Stubbed. {outOfFocusSuspendingEnabled: False}
+【桩】ServicePctl Initialize: Stubbed. 
+00:00:00.109 |S| ServicePctl Initialize: Stubbed. 
+[s2a] >>> nninitStartup
+[s2a] 地址需求 v2：程序号 0100f2c0115b6000 堆请求 2208301056 字节 堆成功 0 字节 别名高水位 4096 字节
+00:00:00.110 |G| ServiceLm Log: Guest Log:
+  Log level: Info
+    Time: 131528s
+    ProgramName:  
+    Thread: MainThread
+    Message: [Memory Profile] ProgramSize : 81592320, Total Available Memory : 3419406336, Total Used Memory : 82644992
+
+[起局] SDK 初始化（nnosInitialize / InitializeSdkModule / nninitStartup） +849.0 ms（本段 14.5 ms，Android CLOCK_BOOTTIME）
+[s2a] sdk: DT_INIT +0x400
+[s2a] subsdk0: DT_INIT +0x20
+[s2a] main: DT_INIT +0x10b4f10
+[s2a] SetMemoryPermission sdk+0xb30000 大小 0x3d000 权限 1 → 宿主 [0xb30000, 0xb6d000)（模块映像内收紧：只记游戏权限，宿主保持可写）
+[s2a] SetMemoryPermission subsdk0+0x522000 大小 0x24000 权限 1 → 宿主 [0x522000, 0x546000)（模块映像内收紧：只记游戏权限，宿主保持可写）
+[s2a] SetMemoryPermission main+0x3569000 大小 0x422000 权限 1 → 宿主 [0x3569000, 0x398b000)（模块映像内收紧：只记游戏权限，宿主保持可写）
+[起局] 各模块全局构造（DT_INIT） +849.7 ms（本段 0.7 ms，Android CLOCK_BOOTTIME）
+[s2a] >>> nnMain
+【桩】ServiceAm SetRestartMessageEnabled: Stubbed.
+【桩】ServiceAm SetOperationModeChangedNotification: Stubbed.
+【桩】ServiceAm SetPerformanceModeChangedNotification: Stubbed.
+00:00:00.110 |S| ServiceAm SetRestartMessageEnabled: Stubbed. {restartMessageEnabled: True}
+00:00:00.110 |S| ServiceAm SetOperationModeChangedNotification: Stubbed. {operationModeChangedNotification: True}
+00:00:00.110 |S| ServiceAm SetPerformanceModeChangedNotification: Stubbed. {performanceModeChangedNotification: True}
+00:00:00.119 |I| ServiceAm GetDesiredLanguage: [S2A 语言] 宿主主语言 SimplifiedChinese，游戏支持表 0xFBFF，选 SimplifiedChinese（第 1 步：宿主主语言）
+00:00:00.119 |I| ServiceAm GetDesiredLanguage: [S2A 语言] 宿主主语言 SimplifiedChinese，游戏支持表 0xFBFF，选 SimplifiedChinese（第 1 步：宿主主语言）
+【桩】ServiceNv FinishInitialize: Stubbed. 
+00:00:00.120 |S| ServiceNv FinishInitialize: Stubbed. 
+00:00:00.120 |I| SurfaceFlinger CreateLayerFromId: Creating layer 1
+00:00:00.120 |I| SurfaceFlinger CreateLayerFromId: Creating layer 2
+[s2a] 虚拟核：惰性取核 关（S2A_LAZY_CORE）
+[s2a] [nvn] DeviceInitialize 0x20433a1020 flags=0
+[s2a] 直连：游戏自带驱动报 NVN API 55.15、GPU 代码版本 1.5–1.16（sdk 驱动常量，99 项）
+[s2a] [nvn] device API 55.15 (the game's own driver)
+[s2a] [nvn] window origin upper left (as D3D / Metal) (device 0x20433a1020)
+[s2a] [nvn] depth mode near=-w (GL) (device 0x20433a1020)
+[s2a] [nvn] QueueInitialize 0x20435d5020: window origin at queue creation upper left, front-face raster flip off
+[s2a] 宽改 Size2D 1920x1080 -> 2346x1080
+[s2a] 宽改 Size2D 1920x1080 -> 2346x1080
+[s2a] 宽改 Size2D 1920x1080 -> 2346x1080
+[s2a] nvk game.tsv: 随包参数缺失或无法读取，全按缺省
+[s2a] nvk window: 已接原生窗口标准裁剪回调
+[s2a] [nvn] WindowBuilderSetNumActiveTextures 2
+[s2a] [nvn] WindowInitialize 0x2044a841c0 native 0x2040220010（交换间隔同步开，原值 1） swap chain 2 textures, interval 1, first 2346x1080 format 0x25
+[s2a] [nvn] present tick 60 Hz, interval mode game（按游戏设的间隔）（依据：缺省（game）；游戏设 interval 1；window, fixed 60 Hz）
+[s2a] [nvn] present thread time-constraint policy (period 16.667 ms, computation 2.000 ms) set; kernel now holds period 0.000 / computation 0.000 / constraint 0.000 ms (read back failed)
+【桩】ServiceAcc InitializeApplicationInfo: Stubbed.
+00:00:00.122 |S| ServiceAcc InitializeApplicationInfo: Stubbed. {TitleId: 72324500776771584}
+00:00:00.123 |W| Loader GetProcess: Process metadata for pid 1 was not found. Falling back to active application metadata.
+00:00:00.123 |S| ServiceAcc IsUserAccountSwitchLocked: Stubbed. 
+[s2a-capacity] child tid=15553 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+【桩】ServiceAcc IsUserAccountSwitchLocked: Stubbed. 
+【桩】ServiceAm GetPreviousProgramIndex: Stubbed.
+【桩】ServiceNs CheckAddOnContentMountStatus: Stubbed. 
+00:00:00.123 |S| ServiceAm GetPreviousProgramIndex: Stubbed. {previousProgramIndex: -1}
+00:00:00.123 |S| ServiceNs CheckAddOnContentMountStatus: Stubbed. 
+【桩】ServiceHid ActiveNpadImpl: Stubbed.
+【桩】ServiceHid SetSupportedNpadIdType: Stubbed. 9 Players: Player1,Player2,Player3,Player4,Player5,Player6,Player7,Player8,Handheld
+【桩】ServiceHid SetSupportedNpadStyleSet: Stubbed.
+00:00:00.134 |S| ServiceHid ActiveNpadImpl: Stubbed. {appletResourceUserId: 1 ; revision: 5}
+[s2a-capacity] child tid=15554 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+00:00:00.134 |S| ServiceHid SetSupportedNpadIdType: Stubbed. 9 Players: Player1,Player2,Player3,Player4,Player5,Player6,Player7,Player8,Handheld
+00:00:00.134 |S| ServiceHid SetSupportedNpadStyleSet: Stubbed. {pid: 81 ; appletResourceUserId: 1 ; type: ProController, Handheld, JoyconPair, JoyconLeft, JoyconRight}
+[s2a-capacity] child tid=15560 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15559 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15556 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15557 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15561 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15562 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15563 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15564 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15566 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15567 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a] nvk warm: 程序清单：可用 8192 条（上限 8192，过滤 0 条，规范输入坏 0 条），重算身份 8192 条 120 毫秒、与文件里记的不同 0 条，热点优先；计算程序 118 条排最前；同内容组的变体 6888 条排在管线之后
+[s2a-capacity] child tid=15571 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15570 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15569 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a] 让步退避：开（连续让步 2000 µs 后开始睡，每次最多 250 µs）
+[s2a] 让步有进展即返回：开（缺省，S2A_YIELD_FAST=0 关）
+[s2a] nvk pipe: 管线预热清单：3822 条（/data/data/org.s2arm.android.w2/files/user/0/saves/0100F2C0115B6000/ryujinx-android/direct-cache/nvn-vk/pipes-v2-352.bin，1482968 字节；程序身份按本局翻译器换过 0 条）；计算配方 118 条排最前
+[s2a] nvk warm: nvk warm 清单：程序 8192 条、管线 3822 条；重算身份 8192 条，耗时 120 毫秒
+[s2a] nvk shader: 出包预编库已打开：/data/data/org.s2arm.android.w2/files/games/0100F2C0115B6000/revisions/sha256-d8b611d24020f1b993c3bc773a1f73e46dbc8f62b634619c93bfda75ebd8947b/shaders/direct/b-0be3f28548fd-vk
+[s2a] nvk gpu: sg-inline stage=5 sites=3 words=5040
+[s2a] nvk gpu: sg-inline stage=5 sites=5 words=4806
+[s2a-capacity] child tid=15572 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15573 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15574 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a] [nvn] TextureBuilderSetSwizzle not identity (2 0 0 1): remapped with a Metal view when sampling
+[s2a] 低区账：登记使用者 2「Switch 2 虚拟池预留」（不可腾退）
+[s2a] [nvn] virtual pool 0x2062add710 (0x6f00000 bytes, flags 0x2a1): own address range 0x6cc9b00000+0x6f00000, physical pages are remapped into it (1 so far, 1 alive)
+[s2a] nvk gpu: subgroup-stage stage=0 lowered=1 words=7270 supported=0xf0
+[s2a] nvk gpu: subgroup-stage stage=0 lowered=1 words=4756 supported=0xf0
+[s2a] nvk shader: c1 常量段整段 768 字节（阶段 1，本局第 1 份超过 256 字节）
+[s2a] nvk gpu: subgroup-stage stage=0 lowered=1 words=7596 supported=0xf0
+[s2a] nvk gpu: subgroup-stage stage=0 lowered=1 words=7647 supported=0xf0
+[s2a] nvk gpu: subgroup-stage stage=0 lowered=1 words=5276 supported=0xf0
+【桩】ServiceHid ActivateMouse: Stubbed.
+【桩】ServiceHid ActivateKeyboard: Stubbed.
+00:00:00.498 |S| ServiceHid ActivateMouse: Stubbed. {appletResourceUserId: 1}
+00:00:00.498 |S| ServiceHid ActivateKeyboard: Stubbed. {appletResourceUserId: 1}
+[s2a-capacity] child tid=15589 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15590 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a] nvk gpu: sg-inline stage=1 sites=2 words=20395
+[s2a] nvk gpu: subgroup-stage stage=0 lowered=1 words=5164 supported=0xf0
+[s2a-capacity] child tid=15598 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15599 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15600 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a] nvk gpu: subgroup-stage stage=0 lowered=3 words=1133 supported=0xf0
+[s2a] [nvn] TextureViewSetSwizzle not identity (1 1 1 2): remapped with a Metal view when sampling
+[s2a-capacity] child tid=15606 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a] source gfx prefix(0x30..0xa0): 02060461 00000000 00000000 00000000 00000000 00000000 00000003 00000000 00000000 00000000 00000000 00000000 00000000 000ff000 00000000 00000000 00000000 00000000 00000000 00000000 e22007f0 001fc000 08470002 4c98078c
+[s2a] source gfx control(0x700..0x760): 00000a00 00000b00 00000030 0000000f 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[s2a] source setshaders: slot=0 stage=0 key=79d94be1e8fe3420 keyok=1 addr=0x208a7df000 ncode=2816 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000002060461 0000000000000000 0000000000000000 0000000000000003 scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=1 stage=1 key=341e08b546d5f5cb keyok=1 addr=0x208a7dfb00 ncode=256 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000000065462 0000000000000000 8000000000000000 00000000000000aa scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=0 key=564d8320c0a9fbf7 keyok=1 addr=0x208a7dfc00 ncode=3328 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000002060461 0000000000000000 0000000000000000 0000000000000003 scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=1 stage=1 key=98d197e877e0e6ba keyok=1 addr=0x208a7e0900 ncode=512 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000000065462 0000000000000000 8000000000000000 0000000000000aaa scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=0 key=074eb7eff5c42434 keyok=1 addr=0x208a7e2100 ncode=3840 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000002060461 0000000000000000 0000000000000000 0000000000000003 scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=1 stage=1 key=b608acab134ed891 keyok=1 addr=0x208a7e0b00 ncode=512 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000000065462 0000000000000000 8000000000000000 00000000000a0aaa scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=0 key=074eb7eff5c42434 keyok=1 addr=0x208a7e2100 ncode=3840 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000002060461 0000000000000000 0000000000000000 0000000000000003 scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=1 stage=1 key=29e17932b344d4dd keyok=1 addr=0x208a7e0d00 ncode=512 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000000065462 0000000000000000 8000000000000000 00000000000a0aaa scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=0 key=074eb7eff5c42434 keyok=1 addr=0x208a7e2100 ncode=3840 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000002060461 0000000000000000 0000000000000000 0000000000000003 scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=1 stage=1 key=477fed5c1a6458fa keyok=1 addr=0x208a7e0f00 ncode=512 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000000065462 0000000000000000 8000000000000000 00000000000a0aaa scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=0 key=074eb7eff5c42434 keyok=1 addr=0x208a7e2100 ncode=3840 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000002060461 0000000000000000 0000000000000000 0000000000000003 scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=1 stage=1 key=013f6774280332b6 keyok=1 addr=0x208a7e1100 ncode=768 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000000065462 0000000000000000 8000000000000000 00000000000a0aaa scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=0 key=074eb7eff5c42434 keyok=1 addr=0x208a7e2100 ncode=3840 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000002060461 0000000000000000 0000000000000000 0000000000000003 scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=1 stage=1 key=2730c18054ddc5ef keyok=1 addr=0x208a7e1400 ncode=512 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000000065462 0000000000000000 8000000000000000 00000000000a0aaa scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=0 key=074eb7eff5c42434 keyok=1 addr=0x208a7e2100 ncode=3840 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000002060461 0000000000000000 0000000000000000 0000000000000003 scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=1 stage=1 key=2730c18054ddc5ef keyok=1 addr=0x208a7e1400 ncode=512 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000000065462 0000000000000000 8000000000000000 00000000000a0aaa scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=0 key=074eb7eff5c42434 keyok=1 addr=0x208a7e2100 ncode=3840 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000002060461 0000000000000000 0000000000000000 0000000000000003 scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=1 stage=1 key=6822c3c17c632125 keyok=1 addr=0x208a7e1600 ncode=1024 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000000065462 0000000000000000 8000000000000000 00000000000a0aaa scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=0 key=074eb7eff5c42434 keyok=1 addr=0x208a7e2100 ncode=3840 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000002060461 0000000000000000 0000000000000000 0000000000000003 scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=1 stage=1 key=1386bec70612a803 keyok=1 addr=0x208a7e6800 ncode=1024 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000000065462 0000000000000000 8000000000000000 00000000000a0aaa scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=0 key=074eb7eff5c42434 keyok=1 addr=0x208a7e2100 ncode=3840 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000002060461 0000000000000000 0000000000000000 0000000000000003 scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=1 stage=1 key=9f3aada53d485ed0 keyok=1 addr=0x208a7e1a00 ncode=768 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000000065462 0000000000000000 8000000000000000 00000000000a0aaa scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=0 key=074eb7eff5c42434 keyok=1 addr=0x208a7e2100 ncode=3840 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000002060461 0000000000000000 0000000000000000 0000000000000003 scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a] source setshaders: slot=1 stage=1 key=44a6848ded1234af keyok=1 addr=0x208a7e1d00 ncode=512 mapped=1 hmagic=0x12345678 cmagic=0x98761234 ins_zero=0 ins=0000000000065462 0000000000000000 8000000000000000 00000000000a0aaa scan={nz=0 first_nz=0xffffffff hdr=00000000 00000000 00000000 00000000}
+[s2a-capacity] child tid=15608 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15609 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+00:00:00.705 |I| AudioRenderer AcquireSessionId: Registered new renderer (0)
+[声] 【黄】渲染器工作缓冲 1344 KB 锁不进物理内存（errno 12），照常用；内存吃紧时音频可能断续
+00:00:00.705 |I| AudioRenderer Initialize: Initializing with REV15
+[声] 【黄】音频内存池 1344 KB 锁不进物理内存（errno 12），照常用；内存吃紧时音频可能断续
+[s2a] nvk shader: c1 常量段整段 768 字节（阶段 1，本局第 2 份超过 256 字节）
+[S2A 声音] DSP 在管理线程同步执行（不起 AudioProcessor.Worker；S2A_AUDIO_INLINE=0 退回两线程）
+00:00:00.767 |I| AudioRendererManager.Worker AudioRenderer SendCommands: Starting audio renderer
+00:00:00.767 |I| AudioRenderer Start: Starting renderer id 0
+[s2a-capacity] child tid=15624 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15626 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15627 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[声] 音频内存池 56 KB 已锁进物理内存（实时音频线程读采样不会因内存吃紧从盘读回）
+[声] 【黄】音频内存池 2560 KB 锁不进物理内存（errno 12），照常用；内存吃紧时音频可能断续
+[声] 【黄】音频内存池 16384 KB 锁不进物理内存（errno 12），照常用；内存吃紧时音频可能断续
+[s2a-capacity] child tid=15628 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a] nvk shader: c1 常量段整段 768 字节（阶段 1，本局第 3 份超过 256 字节）
+[s2a-capacity] child tid=15633 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15635 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15636 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15637 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15638 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15639 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+00:00:01.032 |I| ServiceFs CommitLocked: 存档提交 #3：/[redacted]/[redacted]/org.s2arm.android.w2/files/user/0/saves/0100F2C0115B6000/ryujinx-android/bis/user/save/0000000000000001 克隆 + 原子交换 62.8 ms
+[fs] 没有 IFileSystemProxy 命令 51：2002-1002，存档 类型 Account、空间 User、程序号 01007EF00011E000、用户 00000000000000010000000000000000、序号 0、系统存档号 0000000000000000
+[s2a-capacity] child tid=15642 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a] source cs prefix(0x100): 12345679 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[s2a] source cs control(0x700..0x760): 00001000 00001100 00000100 00000040 00000000 00000005 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000020 00000001 00000001 00000000 00000000 00000000
+[s2a] source setshaders: slot=0 stage=5 key=9461eb067ef863f3 keyok=1 addr=0x1010078000 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2921 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9d445e209163e374 keyok=1 addr=0x1010079100 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3082 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9461eb067ef863f3 keyok=1 addr=0x1010078000 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2921 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=024f5d24c1c87c1c keyok=1 addr=0x101007a200 ncode=6400 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4722 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9461eb067ef863f3 keyok=1 addr=0x1010078000 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2921 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e80200e454b1bdbc keyok=1 addr=0x101007bb00 ncode=4096 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2751 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] nvk pipe: GPL 建库或链接返回 VK_ERROR_UNKNOWN (-13)，改用普通图形管线
+[s2a] [nvn] program snapshot table: 1024 serials (about 600 KB at 600 B/serial, grows with ProgramSetShaders calls, never evicted)
+[s2a] source setshaders: slot=0 stage=5 key=9d445e209163e374 keyok=1 addr=0x10120ab000 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3082 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9d445e209163e374 keyok=1 addr=0x10120ab000 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3082 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=5c6edc7233481fdc keyok=1 addr=0x10120ac100 ncode=6400 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4771 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=5c6edc7233481fdc keyok=1 addr=0x10120ac100 ncode=6400 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4771 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=19ae4b0b79c468ef keyok=1 addr=0x10120ada00 ncode=6656 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4917 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=3c6affd58ee15bfe keyok=1 addr=0x10120af400 ncode=15360 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=11848 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=1143e8d89816acc0 keyok=1 addr=0x1012105000 ncode=12032 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8912 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=2f08acf7e6d9692c keyok=1 addr=0x10120b3000 ncode=16896 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=13125 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e80200e454b1bdbc keyok=1 addr=0x1012127d00 ncode=4096 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2751 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9461eb067ef863f3 keyok=1 addr=0x10120e8200 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2921 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=b32797afacbe1142 keyok=1 addr=0x10120e7500 ncode=3328 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2020 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e5b5dddcb107c18c keyok=1 addr=0x10120b7200 ncode=4096 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2715 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e5b5dddcb107c18c keyok=1 addr=0x10120b7200 ncode=4096 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2715 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=b8f2b73dc5b6a8c7 keyok=1 addr=0x10120b8200 ncode=7936 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6011 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9461eb067ef863f3 keyok=1 addr=0x10120e8200 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2921 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=b32797afacbe1142 keyok=1 addr=0x10120e7500 ncode=3328 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2020 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=36a6ca6dac197380 keyok=1 addr=0x10120ba100 ncode=6656 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4877 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=3e7df2fd2c666e50 keyok=1 addr=0x10120bbb00 ncode=13056 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=9720 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=ddef17433bb51dd8 keyok=1 addr=0x10120c0f00 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2913 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=53edab6806703a3d keyok=1 addr=0x10120bee00 ncode=8448 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6371 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=ddef17433bb51dd8 keyok=1 addr=0x10120c0f00 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2913 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=1991433093853d72 keyok=1 addr=0x10120c2000 ncode=15872 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=11927 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=1991433093853d72 keyok=1 addr=0x10120c2000 ncode=15872 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=11927 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=f21f49b42230b623 keyok=1 addr=0x10120f3500 ncode=13056 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=9870 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=59b70e67af69c31d keyok=1 addr=0x10120c5e00 ncode=8192 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6286 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e1295a7e3e2b71d3 keyok=1 addr=0x10120c7e00 ncode=4864 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3390 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=53000a02ea3a27ca keyok=1 addr=0x10120c9100 ncode=8704 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6745 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=5446b4c491a7d57c keyok=1 addr=0x10120cb300 ncode=6656 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4985 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=53e534b88a10c760 keyok=1 addr=0x10120ef900 ncode=8192 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6261 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9d445e209163e374 keyok=1 addr=0x10120ab000 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3082 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9461eb067ef863f3 keyok=1 addr=0x10120e8200 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2921 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=372f44a6446109e3 keyok=1 addr=0x10120ccd00 ncode=6656 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4875 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=6d4db33d6a2a58f0 keyok=1 addr=0x10120f1900 ncode=7168 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=5362 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=7fe28614f3e2fbf9 keyok=1 addr=0x1012107f00 ncode=5632 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4093 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=1143e8d89816acc0 keyok=1 addr=0x1012105000 ncode=12032 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8912 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=1991433093853d72 keyok=1 addr=0x10120c2000 ncode=15872 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=11927 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=024f5d24c1c87c1c keyok=1 addr=0x10120fe800 ncode=6400 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4722 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=33ace4f161483344 keyok=1 addr=0x10120f8800 ncode=8704 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6531 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=19ae4b0b79c468ef keyok=1 addr=0x10120ada00 ncode=6656 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4917 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=53e534b88a10c760 keyok=1 addr=0x10120ef900 ncode=8192 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6261 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=1143e8d89816acc0 keyok=1 addr=0x1012105000 ncode=12032 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8912 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e1295a7e3e2b71d3 keyok=1 addr=0x10120c7e00 ncode=4864 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3390 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=7fe28614f3e2fbf9 keyok=1 addr=0x1012107f00 ncode=5632 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4093 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=7fe28614f3e2fbf9 keyok=1 addr=0x1012107f00 ncode=5632 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4093 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=024f5d24c1c87c1c keyok=1 addr=0x10120fe800 ncode=6400 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4722 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=024f5d24c1c87c1c keyok=1 addr=0x10120fe800 ncode=6400 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4722 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=c95275f65a211c2c keyok=1 addr=0x10120ce700 ncode=4096 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2696 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e7013e6c1d1a951b keyok=1 addr=0x10120e5300 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2903 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e7013e6c1d1a951b keyok=1 addr=0x10120e5300 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2903 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9535233a704ff19a keyok=1 addr=0x10120cf700 ncode=10752 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8388 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=739d00169c1ebc2c keyok=1 addr=0x10120d2100 ncode=10752 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8429 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=3a4114fb1a8f2bb9 keyok=1 addr=0x10120d4b00 ncode=13056 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=9767 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=f21f49b42230b623 keyok=1 addr=0x10120f3500 ncode=13056 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=9870 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9b4859ce349375eb keyok=1 addr=0x10120d7e00 ncode=16640 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=12993 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=f21f49b42230b623 keyok=1 addr=0x10120f3500 ncode=13056 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=9870 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=7feedaefd89b08dc keyok=1 addr=0x10120de000 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2884 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=96cb1488b02e81af keyok=1 addr=0x10120dbf00 ncode=8448 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6442 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=7feedaefd89b08dc keyok=1 addr=0x10120de000 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2884 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=0f461259d4f50aef keyok=1 addr=0x1012119000 ncode=8192 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6289 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e80200e454b1bdbc keyok=1 addr=0x1012127d00 ncode=4096 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2751 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9a68678cfe1f48b9 keyok=1 addr=0x10120df100 ncode=8192 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6457 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=dc16531ba6ed22ca keyok=1 addr=0x10120ea700 ncode=13056 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=9873 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=d02349301698d85e keyok=1 addr=0x101210be00 ncode=11264 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8205 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=d45c008172fa870d keyok=1 addr=0x10120e1100 ncode=16896 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=13337 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9d445e209163e374 keyok=1 addr=0x10120ab000 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3082 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=2d8e31d0b2648532 keyok=1 addr=0x1012127000 ncode=3328 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2060 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e7013e6c1d1a951b keyok=1 addr=0x10120e5300 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2903 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e80200e454b1bdbc keyok=1 addr=0x1012127d00 ncode=4096 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2751 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e7013e6c1d1a951b keyok=1 addr=0x10120e5300 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2903 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e7013e6c1d1a951b keyok=1 addr=0x10120e5300 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2903 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=53e534b88a10c760 keyok=1 addr=0x10120ef900 ncode=8192 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6261 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=4c15afe95176e6a4 keyok=1 addr=0x10120e6400 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3070 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=7feedaefd89b08dc keyok=1 addr=0x10120de000 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2884 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=d02349301698d85e keyok=1 addr=0x101210be00 ncode=11264 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8205 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=b32797afacbe1142 keyok=1 addr=0x10120e7500 ncode=3328 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2020 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9461eb067ef863f3 keyok=1 addr=0x10120e8200 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2921 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e1295a7e3e2b71d3 keyok=1 addr=0x10120c7e00 ncode=4864 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3390 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=c19ed897eee1f963 keyok=1 addr=0x10120e9300 ncode=5120 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3628 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e80200e454b1bdbc keyok=1 addr=0x1012127d00 ncode=4096 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2751 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=ddef17433bb51dd8 keyok=1 addr=0x10120c0f00 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2913 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=7fe28614f3e2fbf9 keyok=1 addr=0x1012107f00 ncode=5632 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4093 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=7fe28614f3e2fbf9 keyok=1 addr=0x1012107f00 ncode=5632 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4093 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e1295a7e3e2b71d3 keyok=1 addr=0x10120c7e00 ncode=4864 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3390 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=7fe28614f3e2fbf9 keyok=1 addr=0x1012107f00 ncode=5632 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4093 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=dc16531ba6ed22ca keyok=1 addr=0x10120ea700 ncode=13056 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=9873 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9d445e209163e374 keyok=1 addr=0x10120ab000 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3082 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=0524583f635a4f81 keyok=1 addr=0x10120eda00 ncode=7936 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=5967 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=1143e8d89816acc0 keyok=1 addr=0x1012105000 ncode=12032 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8912 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=53e534b88a10c760 keyok=1 addr=0x10120ef900 ncode=8192 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6261 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=6d4db33d6a2a58f0 keyok=1 addr=0x10120f1900 ncode=7168 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=5362 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=f21f49b42230b623 keyok=1 addr=0x10120f3500 ncode=13056 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=9870 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=158e46ab8a4e7e91 keyok=1 addr=0x10120f6800 ncode=8192 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6263 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=33ace4f161483344 keyok=1 addr=0x10120f8800 ncode=8704 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6531 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=33ace4f161483344 keyok=1 addr=0x10120f8800 ncode=8704 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6531 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=1143e8d89816acc0 keyok=1 addr=0x1012105000 ncode=12032 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8912 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=19ae4b0b79c468ef keyok=1 addr=0x10120ada00 ncode=6656 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4917 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=7fe28614f3e2fbf9 keyok=1 addr=0x1012107f00 ncode=5632 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4093 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=19ae4b0b79c468ef keyok=1 addr=0x10120ada00 ncode=6656 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4917 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=c588988abda0d9da keyok=1 addr=0x10120faa00 ncode=3584 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2379 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=db03d4d0a1193e15 keyok=1 addr=0x10120fb800 ncode=12288 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=9313 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=c588988abda0d9da keyok=1 addr=0x10120faa00 ncode=3584 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2379 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=db03d4d0a1193e15 keyok=1 addr=0x10120fb800 ncode=12288 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=9313 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=19ae4b0b79c468ef keyok=1 addr=0x10120ada00 ncode=6656 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4917 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=7fe28614f3e2fbf9 keyok=1 addr=0x1012107f00 ncode=5632 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4093 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=19ae4b0b79c468ef keyok=1 addr=0x10120ada00 ncode=6656 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4917 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e1295a7e3e2b71d3 keyok=1 addr=0x10120c7e00 ncode=4864 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3390 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=024f5d24c1c87c1c keyok=1 addr=0x10120fe800 ncode=6400 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4722 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=0524583f635a4f81 keyok=1 addr=0x10120eda00 ncode=7936 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=5967 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e1295a7e3e2b71d3 keyok=1 addr=0x10120c7e00 ncode=4864 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3390 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=19ae4b0b79c468ef keyok=1 addr=0x10120ada00 ncode=6656 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4917 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e1295a7e3e2b71d3 keyok=1 addr=0x10120c7e00 ncode=4864 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3390 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=19ae4b0b79c468ef keyok=1 addr=0x10120ada00 ncode=6656 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4917 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9461eb067ef863f3 keyok=1 addr=0x10120e8200 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2921 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=19ae4b0b79c468ef keyok=1 addr=0x10120ada00 ncode=6656 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4917 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9461eb067ef863f3 keyok=1 addr=0x10120e8200 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2921 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=6d4db33d6a2a58f0 keyok=1 addr=0x10120f1900 ncode=7168 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=5362 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=53e534b88a10c760 keyok=1 addr=0x10120ef900 ncode=8192 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6261 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=6d4db33d6a2a58f0 keyok=1 addr=0x10120f1900 ncode=7168 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=5362 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=6d4db33d6a2a58f0 keyok=1 addr=0x10120f1900 ncode=7168 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=5362 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e1295a7e3e2b71d3 keyok=1 addr=0x10120c7e00 ncode=4864 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3390 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=5c6edc7233481fdc keyok=1 addr=0x10120ac100 ncode=6400 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4771 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=63212e2749502663 keyok=1 addr=0x1012100100 ncode=7168 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=5398 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9c907232233fb9a8 keyok=1 addr=0x1012101d00 ncode=13056 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=9534 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e5b5dddcb107c18c keyok=1 addr=0x10120b7200 ncode=4096 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2715 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=1143e8d89816acc0 keyok=1 addr=0x1012105000 ncode=12032 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8912 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9a68678cfe1f48b9 keyok=1 addr=0x10120df100 ncode=8192 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6457 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=1143e8d89816acc0 keyok=1 addr=0x1012105000 ncode=12032 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8912 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=d02349301698d85e keyok=1 addr=0x101210be00 ncode=11264 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8205 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=0524583f635a4f81 keyok=1 addr=0x10120eda00 ncode=7936 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=5967 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=7fe28614f3e2fbf9 keyok=1 addr=0x1012107f00 ncode=5632 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4093 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e1295a7e3e2b71d3 keyok=1 addr=0x10120c7e00 ncode=4864 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3390 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=7b2979e1d8f57ac1 keyok=1 addr=0x1012109500 ncode=10496 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8241 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=33ace4f161483344 keyok=1 addr=0x10120f8800 ncode=8704 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6531 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=d02349301698d85e keyok=1 addr=0x101210be00 ncode=11264 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8205 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9c907232233fb9a8 keyok=1 addr=0x1012101d00 ncode=13056 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=9534 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=d02349301698d85e keyok=1 addr=0x101210be00 ncode=11264 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8205 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=5c6edc7233481fdc keyok=1 addr=0x10120ac100 ncode=6400 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4771 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e1295a7e3e2b71d3 keyok=1 addr=0x10120c7e00 ncode=4864 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3390 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=7fe28614f3e2fbf9 keyok=1 addr=0x1012107f00 ncode=5632 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4093 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=7fe28614f3e2fbf9 keyok=1 addr=0x1012107f00 ncode=5632 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4093 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=6d4db33d6a2a58f0 keyok=1 addr=0x10120f1900 ncode=7168 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=5362 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9461eb067ef863f3 keyok=1 addr=0x10120e8200 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2921 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=f26c18efe7f7368e keyok=1 addr=0x101210ea00 ncode=8448 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6411 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=902b546c91a1a2a2 keyok=1 addr=0x101211b000 ncode=23040 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=18387 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=fb58c72cbfb705b3 keyok=1 addr=0x1012110b00 ncode=7936 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6154 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] [nvn] program snapshot table: 2048 serials (about 1200 KB at 600 B/serial, grows with ProgramSetShaders calls, never evicted)
+[s2a] source setshaders: slot=0 stage=5 key=e80200e454b1bdbc keyok=1 addr=0x1012127d00 ncode=4096 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2751 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=fb58c72cbfb705b3 keyok=1 addr=0x1012110b00 ncode=7936 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6154 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=f8c740a6884413ff keyok=1 addr=0x1012112a00 ncode=10752 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8364 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=ddef17433bb51dd8 keyok=1 addr=0x10120c0f00 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2913 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=3323b0c9a601aa55 keyok=1 addr=0x1012115400 ncode=6912 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=5052 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=b6f61f820288e6ab keyok=1 addr=0x1012116f00 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3036 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=aa8cd39fb00855ec keyok=1 addr=0x1012118000 ncode=4096 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2771 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=0f461259d4f50aef keyok=1 addr=0x1012119000 ncode=8192 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6289 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=59b70e67af69c31d keyok=1 addr=0x10120c5e00 ncode=8192 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6286 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=902b546c91a1a2a2 keyok=1 addr=0x101211b000 ncode=23040 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=18387 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9461eb067ef863f3 keyok=1 addr=0x10120e8200 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2921 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=33ace4f161483344 keyok=1 addr=0x10120f8800 ncode=8704 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6531 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=5446b4c491a7d57c keyok=1 addr=0x10120cb300 ncode=6656 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4985 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=024f5d24c1c87c1c keyok=1 addr=0x10120fe800 ncode=6400 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4722 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=35b6acec02a5a6c8 keyok=1 addr=0x1012120a00 ncode=6912 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=5259 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=8b2f7ceefca56c77 keyok=1 addr=0x1012122500 ncode=19200 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=15596 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=2d8e31d0b2648532 keyok=1 addr=0x1012127000 ncode=3328 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2060 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=2d8e31d0b2648532 keyok=1 addr=0x1012127000 ncode=3328 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2060 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=6d4db33d6a2a58f0 keyok=1 addr=0x10120f1900 ncode=7168 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=5362 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=ddef17433bb51dd8 keyok=1 addr=0x10120c0f00 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2913 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=f26c18efe7f7368e keyok=1 addr=0x101210ea00 ncode=8448 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6411 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e80200e454b1bdbc keyok=1 addr=0x1012127d00 ncode=4096 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2751 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=319f7c2d1ecd4c05 keyok=1 addr=0x1012128d00 ncode=12544 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=10156 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=5c6edc7233481fdc keyok=1 addr=0x10120ac100 ncode=6400 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=4771 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] [nvn] nvnMemoryPoolMap on a pool without CPU access (flags 0xa1): NULL, as the NVN driver (1 so far)
+[s2a-capacity] child tid=15643 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15644 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+【桩】ServiceAm GetMainAppletExpectedMasterVolume: Stubbed. 
+00:00:01.343 |S| ServiceAm GetMainAppletExpectedMasterVolume: Stubbed. 
+【桩】ServiceAm GetLibraryAppletExpectedMasterVolume: Stubbed. 
+00:00:01.343 |S| ServiceAm GetLibraryAppletExpectedMasterVolume: Stubbed. 
+00:00:01.343 |S| ServiceAm SetExpectedMasterVolume: Stubbed. 
+【桩】ServiceAm SetExpectedMasterVolume: Stubbed. 
+[s2a] source setshaders: slot=0 stage=5 key=9382de1c04a0f2ab keyok=1 addr=0x1006610100 ncode=768 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=381 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] GetInfo 首次：类型 20 子号 0 → 0x1000005c00（65536 MB）
+[s2a-capacity] child tid=15655 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15651 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15656 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15591 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15593 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15592 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15601 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15658 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a-capacity] child tid=15661 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a] [nvn] the game sets present interval 1 → 2（单调时钟 131529.528 秒，这个窗口已上屏 0 帧）
+【桩】ServiceHid StartSixAxisSensor: Stubbed.
+00:00:01.455 |S| ServiceHid StartSixAxisSensor: Stubbed. {appletResourceUserId: 1 ; sixAxisSensorHandle: 131075}
+[s2a] [nvn] texture ser=3 4x1x1 format 0x25 flags 0: pages written after its first use, uploaded from guest memory (1 so far)
+[s2a] [nvn] texture ser=2894 64x64x1 format 0x5 flags 0: pages written after its first use, uploaded from guest memory (2 so far)
+[s2a] [nvn] texture ser=4 4x1x1 format 0x25 flags 0: pages written after its first use, uploaded from guest memory (3 so far)
+[s2a] [nvn] texture ser=2635 1024x1024x1 format 0x42 flags 0x4: pages written after its first use, uploaded from guest memory (4 so far)
+[s2a] [nvn] texture ser=2634 1024x1024x1 format 0x46 flags 0x4: pages written after its first use, uploaded from guest memory (5 so far)
+[s2a] [nvn] texture ser=5 4x4x1 format 0x25 flags 0: pages written after its first use, uploaded from guest memory (6 so far)
+[s2a] [nvn] texture ser=2592 256x1x1 format 0x11 flags 0: pages written after its first use, uploaded from guest memory (7 so far)
+[s2a] [nvn] texture ser=2575 128x32x1 format 0x1 flags 0: pages written after its first use, uploaded from guest memory (8 so far)
+[s2a] [nvn] texture ser=778 32x32x1 format 0x1 flags 0x4: pages written after its first use, uploaded from guest memory (16 so far)
+[s2a] [nvn] texture ser=708 64x64x1 format 0x46 flags 0x4: pages written after its first use, uploaded from guest memory (32 so far)
+[s2a] [nvn] texture ser=673 128x128x1 format 0x4b flags 0x4: pages written after its first use, uploaded from guest memory (64 so far)
+[s2a] [nvn] texture ser=599 162x68x1 format 0x4c flags 0x4: pages written after its first use, uploaded from guest memory (128 so far)
+[s2a] [nvn] texture ser=428 16x64x1 format 0x49 flags 0x4: pages written after its first use, uploaded from guest memory (256 so far)
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[声] 【黄】音频内存池 51200 KB 锁不进物理内存（errno 12），照常用；内存吃紧时音频可能断续
+[声] 【黄】音频内存池 200 KB 锁不进物理内存（errno 12），照常用；内存吃紧时音频可能断续
+[声] 【黄】音频内存池 200 KB 锁不进物理内存（errno 12），照常用；内存吃紧时音频可能断续
+[声] 音频内存池 4 KB 已锁进物理内存（实时音频线程读采样不会因内存吃紧从盘读回）
+[声] 【黄】音频内存池 88 KB 锁不进物理内存（errno 12），照常用；内存吃紧时音频可能断续
+[声] 【黄】音频内存池 88 KB 锁不进物理内存（errno 12），照常用；内存吃紧时音频可能断续
+[声] 【黄】音频内存池 88 KB 锁不进物理内存（errno 12），照常用；内存吃紧时音频可能断续
+[声] 【黄】音频内存池 88 KB 锁不进物理内存（errno 12），照常用；内存吃紧时音频可能断续
+[输入反馈] first motion known=1 pair=0 player=0 timestamp_us=183911373317 accel_g=(0.3475952,0.8129883,0.39312744) gyro_deg_s=(-58.288532,-68.679756,-26.947002)
+[s2a] 宽改 裁剪 1920 -> 2346（窗口）
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] nvk gpu: 上屏放大读数：开关=1 适用=1（源格式=37 交换链=37）
+[s2a] nvk gpu: 上屏合成：单遍回落 reason=easu-eligible
+[s2a] nvk gpu: EASU 管线模式：mode=1(5tap-fp16-cas) opt=1 dontcare=1 full_cover=1 swap_rb=0 encode_srgb=0 prerot=0x8
+[起局] nnMain → 首帧上屏（游戏自身加载 + 渲染器首帧） +2251.0 ms（本段 1401.4 ms，Android CLOCK_BOOTTIME）
+[s2a] nvk capture: 开始逐笔抓帧：第 2 帧起 300 帧（每 1 帧一帧）
+[s2a] nvk present: 第 1 帧已交给呈现：源 #1（格式 0x25，GPU 写过）2346x1080 裁剪 0,0 2346x1080 → 屏 2608x1200 的 0,0 2608x1200（丢 0）；累计绘制 1 笔、跳过 0 笔
+[s2a] 宽屏：放开（来源：包内能力清单开（发布缺省开，未必验证过）），宽屏改写 1
+[s2a] 撑不住就问玩家：帧率提示交档位梯子、满屏提示可问（开局 60 帧没生效、宽屏生效）
+[s2a] 宽屏：放开（来源：包内能力清单开（发布缺省开，未必验证过）），屏幕宽 2346
+[s2a] 档位梯子：帧率归游戏（没有 60 帧补丁或 60 帧没开），没有可调的，不跑
+[s2a] [nvn] call counts off (DM_NVN_COUNT=1 turns them on)
+[s2a] [nvn] WindowAcquireTexture：非出帧线程借一帧，立即交出图 1（不在屏上），累计 1 次
+00:00:01.514 |I| ServicePrepo ProcessPlayReport: PlayReport Normal in room bootup_time : 42 bytes (not parsed: no subscriber)
+00:00:01.514 |I| ServicePrepo ProcessPlayReport: PlayReport Normal in room erepo_region : 85 bytes (not parsed: no subscriber)
+00:00:01.514 |I| ServicePrepo ProcessPlayReport: PlayReport Normal in room erepo_time : 51 bytes (not parsed: no subscriber)
+00:00:01.514 |I| ServicePrepo ProcessPlayReport: PlayReport Normal in room erepo_playstyle : 26 bytes (not parsed: no subscriber)
+00:00:01.514 |I| ServicePrepo ProcessPlayReport: PlayReport Normal in room erepo_network_status : 103 bytes (not parsed: no subscriber)
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+00:00:01.520 |I| ServicePrepo ProcessPlayReport: PlayReport Normal in room erepo_active_beacon : 49 bytes (not parsed: no subscriber)
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] [nvn] WindowAcquireTexture：非出帧线程借一帧，立即交出图 0（不在屏上），累计 2 次
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] 宽改 剪裁 1920x1080 -> 2346
+[s2a] 宽改 视口 1920x1080 -> 2346
+[s2a] [nvn] WindowAcquireTexture：非出帧线程借一帧，立即交出图 1（不在屏上），累计 3 次
+[s2a] [nvn] frame pacing owner: thread 0x6d2c9f7cc0 → 0x6d29bf7cc0 (the thread acquiring the presented textures, 3 presents in a row)
+[s2a] [nvn] present thread time-constraint policy (period 33.333 ms, computation 2.000 ms) set; kernel now holds period 0.000 / computation 0.000 / constraint 0.000 ms (read back failed)
+[fs] 没有 IFileSystem.GetEntryType：2002-0001，路径 /exhibition，挂载 存档 类型 Account、空间 User、程序号 0000000000000000、用户 00000000000000010000000000000000、序号 0、系统存档号 0000000000000000
+[s2a] [longframe] frame 4 (131529.64 s) whole frame 28.8 ms, submit+present 0.6 ms, GPU 0.5 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 0.2 ms cpu 0.2 ms; stages -
+[s2a] [longframe] frame 5 (131529.72 s) whole frame 81.0 ms, submit+present 0.7 ms, GPU 0.6 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 0.3 ms cpu 0.3 ms; stages -
+[s2a] [longframe] frame 7 (131529.79 s) whole frame 55.9 ms, submit+present 1.3 ms, GPU 0.6 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 0.6 ms cpu 0.3 ms; stages -
+[s2a] [longframe] frame 8 (131529.82 s) whole frame 32.9 ms, submit+present 0.9 ms, GPU 0.6 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 0.5 ms cpu 0.4 ms; stages -
+[s2a] [longframe] frame 9 (131529.85 s) whole frame 33.2 ms, submit+present 0.7 ms, GPU 0.6 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 0.3 ms cpu 0.3 ms; stages -
+[s2a] [longframe] frame 10 (131529.89 s) whole frame 33.5 ms, submit+present 0.7 ms, GPU 0.6 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 0.4 ms cpu 0.2 ms; stages -
+[s2a] [longframe] frame 11 (131529.92 s) whole frame 33.2 ms, submit+present 0.9 ms, GPU 0.6 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 0.5 ms cpu 0.5 ms; stages -
+[s2a] [longframe] frame 12 (131529.95 s) whole frame 33.5 ms, submit+present 1.2 ms, GPU 0.6 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 0.5 ms cpu 0.5 ms; stages -
+[s2a] [longframe] frame 13 (131529.99 s) whole frame 33.0 ms, submit+present 0.7 ms, GPU 0.6 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 0.3 ms cpu 0.3 ms; stages -
+[s2a] [longframe] frame 14 (131530.02 s) whole frame 33.4 ms, submit+present 1.1 ms, GPU 0.6 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 0.3 ms cpu 0.2 ms; stages -
+【桩】ServiceHid DisconnectNpad: Stubbed.
+00:00:03.913 |S| ServiceHid DisconnectNpad: Stubbed. {appletResourceUserId: 4294967296 ; npadIdType: Player2}
+[s2a] [s2a-gpu-turbo] GPU 锁频开 mode=auto GPU 近 3 s 均频 / 上限 = （读不到）0%
+[s2a] [s2a-gpu-turbo] 帧间隔 5.0 s：≤17:5 ≤25:0 ≤34:80 ≤42:2 ≤51:0 ≤67:2 ≤100:1 >100:0 | p50 ≤34 p99 ≤100 ms | 慢帧 5 | 进程 CPU 9736 ms 监控线程 1 ms | GPU 锁频=开
+[s2a] [longframe] frame 88 (131532.49 s) whole frame 56.6 ms, submit+present 0.6 ms, GPU 1.5 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 0.3 ms cpu 0.3 ms; stages -
+[s2a] source setshaders: slot=0 stage=5 key=92aa6d269bb5b85b keyok=1 addr=0x102ca5b000 ncode=9728 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=7456 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=59b70e67af69c31d keyok=1 addr=0x102ca5d600 ncode=8192 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6286 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e5b5dddcb107c18c keyok=1 addr=0x102ca5f600 ncode=4096 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2715 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=6d96b7831f12d354 keyok=1 addr=0x102ca60600 ncode=8448 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6535 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e1295a7e3e2b71d3 keyok=1 addr=0x102ca62700 ncode=4864 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3390 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=0f461259d4f50aef keyok=1 addr=0x102d762000 ncode=8192 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6289 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=d02349301698d85e keyok=1 addr=0x102d764000 ncode=11264 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8205 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] nvk warm: nvk warm 进度: 程序 载入 8192 / 记录 9 / 建 1304 / 失败 0 / 本局 draw 命中 2 自备 0（剩 6888）；管线 载入 3822 / 记录 0 / 建 3489 / 失败 0 / draw 命中 0 / 标签命中 138（剩 0）；同内容组的变体程序 发布 0 / 没发布 0（剩 6888）；5166 毫秒；PSO feedback=on（created/valid/no_feedback/app_hit/driver_ns/p95_le_ns/wall_ns） gfx_warm=3103/3103/0/3103/752571000/425983/446692359 compute_warm=53/53/0/53/10689000/393215/5811614 gfx_draw=0/0/0/0/0/0/0 compute_draw=0/0/0/0/0/0/0
+[s2a] [nvn] texture ser=3983 64x64x1 format 0x4b flags 0x4: pages written after its first use, uploaded from guest memory (512 so far)
+[s2a] [longframe] frame 107 (131533.12 s) whole frame 61.6 ms, submit+present 1.1 ms, GPU 0.4 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 0.5 ms cpu 0.5 ms; stages -
+[s2a] [longframe] frame 111 (131533.25 s) whole frame 62.6 ms, submit+present 0.6 ms, GPU 0.4 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 0.3 ms cpu 0.3 ms; stages -
+[s2a] [nvn] present thread time-constraint policy (period 33.333 ms, computation 30.000 ms) set; kernel now holds period 0.000 / computation 0.000 / constraint 0.000 ms (read back failed)
+[s2a] nvk present: 分时（实际上屏）：帧率= 间隔中位= 间隔P99= 间隔最大= 间隔>100ms=；原因=开关未启用 样本=0 待回收=0 迟到=0 丢失=0 异常=0
+[s2a] nvk present: 反馈快照池（每帧，近 151 帧）：新建 0.00 张、池命中 0.00 张、淘汰 0.00 张；池里现有 0 张 0 MB（上限 256 MB）
+[s2a] nvk present: 反馈快照（每帧，近 151 帧，按份）：借用上一份 同通道 0.0 / 跨通道 0.0；重拍原因 本段首拍 0.0 / 游戏屏障 0.0 / 计算写存储图像 0.0 / 源图被写 0.0；重拍绘制 0.0 笔
+[s2a] nvk present: 通道依赖只挡片元（每帧）：开通道前补顶点屏障 1.01 道、通道里重开补 0.00 道、该补却拆不开 0 次（累计）
+[s2a] nvk present: 分时：5.0 秒上屏 152 帧（每秒 30.4）；每帧：绘制 2 笔、队列提交 1.0 次共 0.4 毫秒（其中交后端 0.1）、等围栏 2.0 次共 0.0 毫秒（其中等同步 2.0 次 0.0 毫秒、Finish 0.0 次 0.0 毫秒）；段从提交到完成平均 1.1 毫秒；回放分三段：开段 0.0 / 回放 0.2 / 收尾 0.1 毫秒、等已完成 2.0 次、没真等 0.0 次；GPU 忙 1.1 毫秒；通道 2.0 个、交上屏 0.3 毫秒
+[s2a] nvk present: 分时（命令段，每帧）：主段 1.0、前置传输段 0.0、中途交段 按笔数 0.0 / 超长通道 0.0 / 遮挡复位 0.0、旁路段 0.00、补点亮 0.00；后端 开段 2.0 次共 0.05 毫秒（新建命令池 0.02 个、取池加重置 0.02 毫秒）、交段 1.0 次共 0.12 毫秒；时间戳查询池 新建 0.01 / 复用 1.00 个
+[s2a] nvk present: 分时（异步回放估算，每帧）：回放 0.4 毫秒、同线程两次提交之间游戏自己 32.9 毫秒；回放挪出游戏线程后可省：1 档（每次提交前跑空）0.4、2 档上限 0.4 毫秒；等的是最近一次提交的栅栏 2.0 次（异步后要整条跑空）
+[s2a] nvk shader: 程序累计：出包预编（库已打开）命中 2407 / 没有 0 / 坏 0 / 不可用 0（删 64 位能力声明 0）、离线库 0、跨局缓存 34、现场编 0、失败 0，VS 深度重映射 0、结果合并 前台 0 / 预热 0（读头 2324、没有可合并的常驻程序 9、没有缓存文件 2315、缓存文件坏 0；常驻比对键 9 个）、事实复用 命中 0、句柄坐标 照库种 0 / 报缺学 0、库键不同 整组 1039 / 单阶段 1453、库件备忘 命中 1276 / 记满未记 0（64939 KB）
+[s2a] nvk shader: 管线建累计：图形 预热 3103 条 446.7 毫秒、绘制时首遇 0 条 0.0 毫秒；计算 预热 53 条 5.8 毫秒、绘制时首遇 0 条 0.0 毫秒
+[s2a] nvk present: 分时（上屏线程 CPU，每帧）：两次上屏之间墙钟 33.1 毫秒、本线程 CPU 0.7 毫秒（占 2%）；同线程样本 151、跨线程样本 0（不计）
+[s2a] nvk present: 三条时间线（每帧）：墙钟 33.1 毫秒；游戏线程 CPU 0.7（提交回放 CPU 0.4 / 墙钟 0.4，等 GPU 墙钟 0.0 / CPU 0.0，其余 CPU 0.3）、不在 CPU 上 32.5（其中等 GPU 0.0）；GPU 段内 0.0、段间空着 0.0（0.0 段，无时间戳读数（需开启 debug.s2a.nvk_diag 的 GPUTIME 位））；提交与上屏同线程 152 / 不同 0
+[s2a] nvk present: 分时（绘制各步，每帧毫秒）：取程序 0.0、顶点流与索引 0.0、取贴图视图 0.0、开通道与取管线 0.0、动态状态与顶点缓冲 0.0、绑定 0.0、后端绘制 0.0、收尾 0.0；回放按命令分：绘制类 0.0、其余 0.0
+[s2a] nvk present: 分时（其余命令里最费时的）：（开关 nvk_exec_tm 关着）；派发 0.0 次共 0.0 毫秒（取程序 0.0、取资源 0.0、间接携程 0.0、收通道 0.0、取管线与绑定与交后端 0.0；每次扫 0.0 项）、换目标 6.1 次（其中收通道共 0.0 毫秒）、收通道 2.0 次
+[s2a] nvk present: 分时（绘制各步，每帧毫秒）：取程序 0.0、顶点流与索引 0.0、取贴图视图 0.0、开通道与取管线 0.0、动态状态与顶点缓冲 0.0、绑定 0.0、后端绘制 0.0、收尾 0.0；回放按命令分：绘制类 0.0、其余 0.0
+[s2a] nvk present: 分时（交段）：显卡空着时提早交 0.0 段/帧（nvk_split_idle）、通道中间交 0.0 段/帧（nvk_split_pass，因反馈快照没交 0.0 次）；显卡空等（CPU 侧估计）每帧：等游戏 31.9、等回放 0.3、交后端 0.1 毫秒
+[s2a] nvk present: 分时（计时抽样）：每 32 帧（最长隔 1 秒）完整计 1 帧，本窗口计了 4 帧；绘制各步、开通道细分、贴图解析的等锁与持锁按计时的帧数求每帧毫秒（nvk_tm_full=1 每帧都计）
+[s2a] nvk present: 分时（开通道与取管线细分，每帧毫秒）：开通道 0.02、取管线 0.01（其中后端取与设 0.01）；全部通道开始：取附件视图 0.00、屏障 0.00、后端开通道 0.02、记写过 0.00
+[s2a] nvk present: 分时（贴图解析，每帧）：等锁 0.00 毫秒、持锁 0.00 毫秒、没见过的序号 0.0 个、新建视图 0.0 个、内容检查按纪元跳过 0 次；影子附件 0.00 毫秒；新贴图：后端建 0.01 毫秒、扫存储 0.07 毫秒、上传 0.0 张 0.00 毫秒、填零 0.0 张 0.00 毫秒、改由通道清零 0.0 张；内容检查：纪元没命中 0 次、逐页比对 0 页
+[s2a] nvk present: 分时（通道，每帧）：2.0 个，共 5.1 百万像素；颜色附件载入 1.0 个；挂深度模板的 0.0 个，其中整个通道没用到它的 0.0 个；只有 0–1 笔绘制的 1.5 个（挂深度模板 0.0 / 不挂 1.5，共 3.9 百万像素；一笔都没画的 0.5 个）；同目标续接 0.9 次、挂起清除 1.0 条、缩小区域 0.0 个（共 0.0 百万像素）、影子附件 0.0 个（影子图新建 0.0、其中换格式或尺寸重建 0.0、复用 0.0）；开着的通道被结束的原因：换目标 0.0、通道中途的整屏清除 0.0、同一提交里第二次同步 0.0、超长通道中途先交 0.0、着色器写之后的游戏屏障 0.0
+[s2a] nvk tex-clear-fold: window attempts=0 parked=0 whole_hit=0 rejected=0 fallback=0 saved_clear=0 saved_full_barrier=0 saved_pass=0 disabled=0 shape=0 storage=0 view_policy=0 format_value=0 view_failed=0 park_order=0 park_ref=0 alias=0 capacity=0 clear_boundary=0 read=0 buffer=0 transfer=0 boundary=0 list_end=0 subrect_RenderArea=0 subrect_expanded=0 subrect_fallback=0 pass_mode=0 target=0 open_pass_cuts=0 read_pass_cuts=0 barrier=0 delayed=0 delayed_hit=0 delayed_fallback=0 crossed_passes=0
+[s2a] nvk present: 分时（绑定，每帧）：整组没重建直接沿用 1 个、整组重建后没发的阶段 0 个、段内切片表命中 0 块；可沿用却没用成：命令变 0、段变 0、全局写代号变 0、贴图登记代号变 0、程序变 0、base_instance 变 0、换过管线 0、逐项校验不过 0
+[s2a] nvk present: 分时（绑定重建，每帧）：重建 0 次共 0.00 毫秒（交后端 0.00；暂存与构造 0.00，其中驱动段 0.00、常量缓冲与支持块 0.00、其它 0.00；暂存里申请 0.00、拷贝 0.00）；常量缓冲暂存 3 次共 64 KB（去重后真落暂存 65 KB；其中程序自带常量段 0 次；交后端异步填 2 次、改内存前等填完 0 次（代拷 0 笔共 0 KB、撞上录制线程正在拷 0 次）；有还没落地的 GPU 写、直接绑镜像 0 次）、段内切片表命中 0 块；改 / 拷游戏内存的命令改在 GPU 上做 0 次
+[s2a] nvk present: 分时（上屏间隔分布）：不到 29 毫秒 5%、29–37.5 毫秒 91%、37.5–46 毫秒 0%、46–54 毫秒 0%、更长 3%
+[s2a] nvk present: 分时（帧间隔）：p50 33.0 毫秒、p99 62.0 毫秒、最长 81.0 毫秒、超过 33 毫秒 73 帧（占 48%）
+[s2a] nvk present: 分时（上传，每帧）：贴图整张上传 0.0 次共 0 KB；池镜像同步 0 KB（其中直接写 0 KB）；缓冲解析：快路 4 次、逐页慢路 0 次（共查 0 页）、不受写跟踪 0 次（其中本次提交已同步免传 0 次）；脏页日志：事件 0 条、求交看位图 4 字、重建 0.00 次；解析分段：取镜像与快检 0.0、锁等待 0.0、慢路尾 0.0 毫秒（4 段/帧）；落地 0 次共 0 KB、新建镜像 0 次
+[s2a] nvk present: afbc_rt created_no_storage=2 upgraded_storage=0 upgraded_view_fmt=0 premarked_storage=0
+[s2a] nvk tex-byte-equal: 窗口合计 byte_equal_skipped=0 byte_changed=0 skipped_bytes=0
+[s2a] nvk present: 缺省生效（本窗口）：clear-only 通道裁附件 0 个；计算写边界只回写前缀 0 次、少回写 0 KB
+[s2a] nvk present: 分时（回写，每帧）：Finish 没等的提交 0.0 次；做完要写回的提交 1.0 次；事件 5.0、计数器报告 5.0（类型位图 0x10001）、遮挡事件 0.0、显卡写缓冲 0.0；这一窗口新建贴图的宽高 1 种；本可放行、因回写改成真等的同步：所等区间带时间戳 0.0、带事件或别的计数器或遮挡 0.0、带显卡写缓冲 0.0、只有之后的提交带回写 0.0
+[s2a] nvk present: 分时（写跟踪）：每帧缺页 13 次、宿主写前解保护 3 页、改保护 20 次共 1540 页 0.2 毫秒
+[s2a] nvk present: 分时（取范围索引，每帧）：索引答 0 次（平均每次访问 13.5 个节点）、退回线性扫 0 次；池 1293 个（占用槽 1293）、本窗口登记 8.6 次
+[s2a] nvk present: 分时（线程内备忘，每帧）：池查找 备忘命中 7 次 / 共 9 次
+[s2a] nvk present: 分时（目标帧率）：第 1/1 段 131529.585–131534.586 秒（5.00 秒）：游戏申请交换间隔 2（目标 30.0 帧/秒、帧间隔 33.3 毫秒）；上屏 152 帧、实际 30.4 帧/秒、达标 101%；超过目标间隔 1.5 倍 5 帧、超过 100 毫秒 0 帧
+[s2a] nvk shader: c1 常量段整段 768 字节（阶段 1，本局第 4 份超过 256 字节）
+[s2a] [nvn] SetPointSize: the point size comes from the shader
+[s2a] source setshaders: slot=0 stage=5 key=842df5606e1ee17c keyok=1 addr=0x100660fc00 ncode=768 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=335 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=f6d9ed82c8967a6c keyok=1 addr=0x1006b8bc00 ncode=1280 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=435 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[声] 渲染一拍用了 15.5 ms：等会话锁 0.0 ms、生成命令 0.1 ms（其中等游戏 Update 占着的锁 0.0 ms；这一拍里游戏 Update 最长持锁 0.0 ms）、DSP 15.4 ms（这段里全进程缺页 0 次、读盘换入 0 次）
+[s2a] source setshaders: slot=0 stage=5 key=40f4d55a69a7cb15 keyok=1 addr=0x1006b9fa00 ncode=768 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=385 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=0f56f8bafb77137d keyok=1 addr=0x1006610f00 ncode=768 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=337 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=fb3f5981327464f4 keyok=1 addr=0x1006618a00 ncode=1792 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=1234 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=49e7bbd821d88309 keyok=1 addr=0x1006b8c100 ncode=1792 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=1026 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=01c745cd4fba17a6 keyok=1 addr=0x1006bc4c00 ncode=512 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=93 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=508a4803ca4d5b58 keyok=1 addr=0x1006bc4800 ncode=1024 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=440 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=33d032966d152051 keyok=1 addr=0x100661a500 ncode=1536 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=924 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=497cae5a8114f975 keyok=1 addr=0x100661b200 ncode=3328 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2486 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] nvk shader: 程序累计：出包预编（库已打开）命中 6066 / 没有 0 / 坏 0 / 不可用 0（删 64 位能力声明 0）、离线库 0、跨局缓存 34、现场编 0、失败 0，VS 深度重映射 0、结果合并 前台 0 / 预热 0（读头 5983、没有可合并的常驻程序 9、没有缓存文件 5974、缓存文件坏 0；常驻比对键 9 个）、事实复用 命中 0、句柄坐标 照库种 0 / 报缺学 0、库键不同 整组 1039 / 单阶段 1453、库件备忘 命中 4935 / 记满未记 0（64939 KB）、库件准备复用 3
+[s2a] nvk shader: 出包预编库状态闸：新程序 放行 22、挡下 0；现场编 放行 0、挡下 0
+[s2a] 【红】nvk unimpl: 未接：pass no_attachment（首次，位置 0x0）
+[s2a] 【红】nvk unimpl: 未接：draw pass_begin_failed（首次，位置 0x759980b988）
+[s2a] nvk tex: GPU 写贴图暂存 第 1 次：帧 171 序号 2605 256x256 级 1，524288 字节；记着 4 项；复用缓冲累计 0 次；其中主动 1 次
+[s2a] nvk tex: GPU 写贴图暂存 第 2 次：帧 171 序号 2611 192x192 级 1，73728 字节；记着 4 项；复用缓冲累计 0 次；其中主动 2 次
+[s2a] nvk tex: GPU 写贴图暂存 第 3 次：帧 171 序号 2612 96x96 级 1，18432 字节；记着 4 项；复用缓冲累计 0 次；其中主动 3 次
+[s2a] nvk tex: GPU 写贴图暂存 第 4 次：帧 171 序号 2618 500x400 级 1，800000 字节；记着 4 项；复用缓冲累计 0 次；其中主动 4 次
+[s2a] nvk buf: 在途整页免同步（debug.s2a.nvk_land_noresync）=1
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 1 次：帧 172 序号 2605 256x256 级 1 格式 0x29，写 128 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 1.25 毫秒，读的推迟了 -1 帧（暂存累计 4 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 2 次：帧 172 序号 2611 192x192 级 1 格式 0x6，写 0 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 0.15 毫秒，读的推迟了 -1 帧（暂存累计 4 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 3 次：帧 172 序号 2612 96x96 级 1 格式 0x6，写 0 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 0.03 毫秒，读的推迟了 -1 帧（暂存累计 4 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 4 次：帧 172 序号 2618 500x400 级 1 格式 0x12，写 0 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 1.51 毫秒，读的推迟了 -1 帧（暂存累计 4 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk shader: 程序累计：出包预编（库已打开）命中 6816 / 没有 0 / 坏 0 / 不可用 0（删 64 位能力声明 0）、离线库 0、跨局缓存 34、现场编 0、失败 0，VS 深度重映射 0、结果合并 前台 0 / 预热 0（读头 6733、没有可合并的常驻程序 9、没有缓存文件 6724、缓存文件坏 0；常驻比对键 9 个）、事实复用 命中 0、句柄坐标 照库种 0 / 报缺学 0、库键不同 整组 1039 / 单阶段 1453、库件备忘 命中 5685 / 记满未记 0（64939 KB）、库件准备复用 13
+[s2a] nvk shader: 出包预编库状态闸：新程序 放行 52、挡下 0；现场编 放行 0、挡下 0
+[s2a] [longframe] frame 171 (131535.56 s) whole frame 338.2 ms, submit+present 312.3 ms, GPU 115.8 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 92 first + 0 re-uploads, 274.5 MB / 159.7 ms; submit wall 311.8 ms cpu 290.3 ms; stages -
+[s2a] nvk warm: nvk warm 清单完成: 程序 载入 8192 / 记录 729 / 建 8192 / 失败 0 / 本局 draw 命中 83 自备 0（剩 0）；管线 载入 3822 / 记录 57 / 建 3489 / 失败 0 / draw 命中 10 / 标签命中 4688（剩 0）；同内容组的变体程序 发布 6888 / 没发布 0（剩 0）；8208 毫秒；PSO feedback=on（created/valid/no_feedback/app_hit/driver_ns/p95_le_ns/wall_ns） gfx_warm=3103/3103/0/3103/752571000/425983/446692359 compute_warm=53/53/0/53/10689000/393215/5811614 gfx_draw=0/0/0/0/0/0/0 compute_draw=0/0/0/0/0/0/0
+[s2a] nvk tex: GPU 写贴图暂存 第 5 次：帧 201 序号 2605 256x256 级 1，524288 字节；记着 4 项；复用缓冲累计 1 次；其中主动 5 次
+[s2a] nvk tex: GPU 写贴图暂存 第 6 次：帧 201 序号 2611 192x192 级 1，73728 字节；记着 4 项；复用缓冲累计 2 次；其中主动 6 次
+[s2a] nvk tex: GPU 写贴图暂存 第 7 次：帧 201 序号 2612 96x96 级 1，18432 字节；记着 4 项；复用缓冲累计 3 次；其中主动 7 次
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 5 次：帧 202 序号 2605 256x256 级 1 格式 0x29，写 0 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 1.23 毫秒，读的推迟了 -1 帧（暂存累计 7 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 6 次：帧 202 序号 2611 192x192 级 1 格式 0x6，写 18 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 0.34 毫秒，读的推迟了 -1 帧（暂存累计 7 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 7 次：帧 202 序号 2612 96x96 级 1 格式 0x6，写 6 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 0.08 毫秒，读的推迟了 -1 帧（暂存累计 7 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk shader: 程序累计：出包预编（库已打开）命中 8216 / 没有 0 / 坏 0 / 不可用 0（删 64 位能力声明 0）、离线库 0、跨局缓存 34、现场编 0、失败 0，VS 深度重映射 0、结果合并 前台 0 / 预热 0（读头 8132、没有可合并的常驻程序 9、没有缓存文件 8123、缓存文件坏 0；常驻比对键 9 个）、事实复用 命中 0、句柄坐标 照库种 0 / 报缺学 0、库键不同 整组 1039 / 单阶段 1453、库件备忘 命中 7084 / 记满未记 0（64939 KB）、库件准备复用 16
+[s2a] nvk shader: 出包预编库状态闸：新程序 放行 59、挡下 0；现场编 放行 0、挡下 0
+00:00:08.976 |I| ServicePrepo ProcessPlayReport: PlayReport Normal in room event_player_start : 159 bytes (not parsed: no subscriber)
+[s2a] source setshaders: slot=0 stage=5 key=a21deae1853e76dd keyok=1 addr=0x1006610400 ncode=768 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=391 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9382de1c04a0f2ab keyok=1 addr=0x1006610100 ncode=768 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=381 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=6e5c67089655abf1 keyok=1 addr=0x1006610700 ncode=1280 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=439 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=de5c7895eed4b908 keyok=1 addr=0x1006611700 ncode=1536 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=900 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+00:00:09.060 |I| ServicePrepo ProcessPlayReport: PlayReport Normal in room event_player_start : 159 bytes (not parsed: no subscriber)
+[s2a] nvk shader: 程序累计：出包预编（库已打开）命中 8266 / 没有 0 / 坏 0 / 不可用 0（删 64 位能力声明 0）、离线库 0、跨局缓存 34、现场编 0、失败 0，VS 深度重映射 0、结果合并 前台 0 / 预热 0（读头 8182、没有可合并的常驻程序 9、没有缓存文件 8173、缓存文件坏 0；常驻比对键 9 个）、事实复用 命中 0、句柄坐标 照库种 0 / 报缺学 0、库键不同 整组 1039 / 单阶段 1453、库件备忘 命中 7134 / 记满未记 0（64939 KB）、库件准备复用 48
+[s2a] nvk shader: 出包预编库状态闸：新程序 放行 109、挡下 0；现场编 放行 0、挡下 0
+[s2a] nvk shader: 程序累计：出包预编（库已打开）命中 8316 / 没有 0 / 坏 0 / 不可用 0（删 64 位能力声明 0）、离线库 0、跨局缓存 34、现场编 0、失败 0，VS 深度重映射 0、结果合并 前台 0 / 预热 0（读头 8232、没有可合并的常驻程序 9、没有缓存文件 8223、缓存文件坏 0；常驻比对键 9 个）、事实复用 命中 0、句柄坐标 照库种 0 / 报缺学 0、库键不同 整组 1039 / 单阶段 1453、库件备忘 命中 7184 / 记满未记 0（64939 KB）、库件准备复用 69
+[s2a] nvk shader: 出包预编库状态闸：新程序 放行 159、挡下 0；现场编 放行 0、挡下 0
+[s2a] [longframe] frame 213 (131536.97 s) whole frame 53.5 ms, submit+present 48.0 ms, GPU 14.7 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 22 first + 0 re-uploads, 1.9 MB / 2.0 ms; submit wall 47.1 ms cpu 38.3 ms; stages -
+【桩】ServiceAm SetIdleTimeDetectionExtension: Stubbed.
+00:00:09.190 |S| ServiceAm SetIdleTimeDetectionExtension: Stubbed. {idleTimeDetectionExtension: 1}
+[s2a] nvk shader: 程序累计：出包预编（库已打开）命中 8366 / 没有 0 / 坏 0 / 不可用 0（删 64 位能力声明 0）、离线库 0、跨局缓存 34、现场编 0、失败 0，VS 深度重映射 0、结果合并 前台 0 / 预热 0（读头 8282、没有可合并的常驻程序 9、没有缓存文件 8273、缓存文件坏 0；常驻比对键 9 个）、事实复用 命中 0、句柄坐标 照库种 0 / 报缺学 0、库键不同 整组 1039 / 单阶段 1453、库件备忘 命中 7234 / 记满未记 0（64939 KB）、库件准备复用 85
+[s2a] nvk shader: 出包预编库状态闸：新程序 放行 209、挡下 0；现场编 放行 0、挡下 0
+[s2a] [longframe] frame 219 (131537.19 s) whole frame 67.3 ms, submit+present 60.8 ms, GPU 13.6 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 46 first + 1 re-uploads, 3.0 MB / 2.9 ms; submit wall 59.6 ms cpu 54.8 ms; stages -
+[s2a] [s2a-gpu-turbo] 帧间隔 5.0 s：≤17:2 ≤25:3 ≤34:103 ≤42:24 ≤51:2 ≤67:4 ≤100:1 >100:1 | p50 ≤34 p99 ≤100 ms | 慢帧 32 | 进程 CPU 9406 ms 监控线程 2 ms | GPU 锁频=开
+[s2a] nvk tex: GPU 写贴图暂存 第 8 次：帧 231 序号 2605 256x256 级 1，524288 字节；记着 4 项；复用缓冲累计 4 次；其中主动 8 次
+[s2a] nvk tex: GPU 写贴图暂存 第 9 次：帧 231 序号 2611 192x192 级 1，73728 字节；记着 4 项；复用缓冲累计 5 次；其中主动 9 次
+[s2a] nvk tex: GPU 写贴图暂存 第 10 次：帧 231 序号 2612 96x96 级 1，18432 字节；记着 4 项；复用缓冲累计 6 次；其中主动 10 次
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 8 次：帧 232 序号 2605 256x256 级 1 格式 0x29，写 128 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 1.13 毫秒，读的推迟了 -1 帧（暂存累计 10 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 9 次：帧 232 序号 2611 192x192 级 1 格式 0x6，写 5 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 0.15 毫秒，读的推迟了 -1 帧（暂存累计 10 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 10 次：帧 232 序号 2612 96x96 级 1 格式 0x6，写 2 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 0.03 毫秒，读的推迟了 -1 帧（暂存累计 10 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] [longframe] frame 225 (131537.41 s) whole frame 58.9 ms, submit+present 53.1 ms, GPU 13.2 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 12 first + 0 re-uploads, 2.3 MB / 0.9 ms; submit wall 52.1 ms cpu 46.7 ms; stages -
+[s2a] [longframe] frame 227 (131537.48 s) whole frame 36.1 ms, submit+present 29.3 ms, GPU 21.9 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 27.7 ms cpu 24.0 ms; stages -
+[s2a] nvk warm: nvk warm 定期落盘：程序记录 3924 条、管线记录 126 条
+[s2a] nvk tex: GPU 写贴图暂存 第 11 次：帧 261 序号 2605 256x256 级 1，524288 字节；记着 4 项；复用缓冲累计 7 次；其中主动 11 次
+[s2a] nvk tex: GPU 写贴图暂存 第 12 次：帧 261 序号 2611 192x192 级 1，73728 字节；记着 4 项；复用缓冲累计 8 次；其中主动 12 次
+[s2a] nvk tex: GPU 写贴图暂存 第 13 次：帧 261 序号 2612 96x96 级 1，18432 字节；记着 4 项；复用缓冲累计 9 次；其中主动 13 次
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 11 次：帧 262 序号 2605 256x256 级 1 格式 0x29，写 0 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 1.44 毫秒，读的推迟了 -1 帧（暂存累计 13 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 12 次：帧 262 序号 2611 192x192 级 1 格式 0x6，写 0 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 0.36 毫秒，读的推迟了 -1 帧（暂存累计 13 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 13 次：帧 262 序号 2612 96x96 级 1 格式 0x6，写 0 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 0.06 毫秒，读的推迟了 -1 帧（暂存累计 13 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk tex: GPU 写贴图暂存 第 14 次：帧 291 序号 2605 256x256 级 1，524288 字节；记着 4 项；复用缓冲累计 10 次；其中主动 14 次
+[s2a] nvk tex: GPU 写贴图暂存 第 15 次：帧 291 序号 2611 192x192 级 1，73728 字节；记着 4 项；复用缓冲累计 11 次；其中主动 15 次
+[s2a] nvk tex: GPU 写贴图暂存 第 16 次：帧 291 序号 2612 96x96 级 1，18432 字节；记着 4 项；复用缓冲累计 12 次；其中主动 16 次
+[s2a] nvk present: 分时：5.0 秒上屏 140 帧（每秒 28.0）；每帧：绘制 255 笔、队列提交 4.2 次共 16.9 毫秒（其中交后端 0.7）、等围栏 2.1 次共 0.4 毫秒（其中等同步 2.1 次 0.4 毫秒、Finish 0.0 次 0.0 毫秒）；段从提交到完成平均 4.8 毫秒；回放分三段：开段 0.0 / 回放 16.1 / 收尾 0.8 毫秒、等已完成 1.9 次、没真等 0.0 次；GPU 忙 15.0 毫秒；通道 146.0 个、交上屏 0.9 毫秒
+[s2a] nvk present: 分时（命令段，每帧）：主段 1.0、前置传输段 0.4、中途交段 按笔数 3.2 / 超长通道 0.0 / 遮挡复位 0.0、旁路段 0.00、补点亮 0.00；后端 开段 5.6 次共 0.76 毫秒（新建命令池 0.10 个、取池加重置 0.69 毫秒）、交段 4.6 次共 4.71 毫秒；时间戳查询池 新建 0.04 / 复用 3.57 个
+[s2a] nvk present: 分时（异步回放估算，每帧）：回放 16.9 毫秒、同线程两次提交之间游戏自己 18.8 毫秒；回放挪出游戏线程后可省：1 档（每次提交前跑空）10.0、2 档上限 10.5 毫秒；等的是最近一次提交的栅栏 2.1 次（异步后要整条跑空）
+[s2a] nvk shader: 程序累计：出包预编（库已打开）命中 8389 / 没有 0 / 坏 0 / 不可用 0（删 64 位能力声明 0）、离线库 0、跨局缓存 34、现场编 0、失败 0，VS 深度重映射 0、结果合并 前台 3 / 预热 0（读头 8308、没有可合并的常驻程序 9、没有缓存文件 8296、缓存文件坏 0；常驻比对键 9 个）、事实复用 命中 0、句柄坐标 照库种 0 / 报缺学 0、库键不同 整组 1039 / 单阶段 1453、库件备忘 命中 7257 / 记满未记 0（64939 KB）、库件准备复用 102
+[s2a] nvk present: 分时（上屏线程 CPU，每帧）：两次上屏之间墙钟 35.7 毫秒、本线程 CPU 15.9 毫秒（占 44%）；同线程样本 140、跨线程样本 0（不计）
+[s2a] nvk present: 三条时间线（每帧）：墙钟 35.7 毫秒；游戏线程 CPU 15.9（提交回放 CPU 15.2 / 墙钟 16.9，等 GPU 墙钟 0.4 / CPU 0.0，其余 CPU 0.6）、不在 CPU 上 19.9（其中等 GPU 0.4）；GPU 段内 0.0、段间空着 0.0（0.0 段，无时间戳读数（需开启 debug.s2a.nvk_diag 的 GPUTIME 位））；提交与上屏同线程 140 / 不同 0
+[s2a] nvk present: 分时（绘制各步，每帧毫秒）：取程序 0.3、顶点流与索引 0.5、取贴图视图 0.5、开通道与取管线 1.2、动态状态与顶点缓冲 0.0、绑定 0.7、后端绘制 1.0、收尾 0.4；回放按命令分：绘制类 0.0、其余 0.0
+[s2a] nvk present: 分时（其余命令里最费时的）：（开关 nvk_exec_tm 关着）；派发 13.5 次共 0.4 毫秒（取程序 0.0、取资源 0.0、间接携程 0.0、收通道 0.0、取管线与绑定与交后端 0.3；每次扫 7.2 项）、换目标 146.3 次（其中收通道共 0.0 毫秒）、收通道 146.0 次
+[s2a] nvk present: 分时（绘制各步，每帧毫秒）：取程序 0.3、顶点流与索引 0.5、取贴图视图 0.5、开通道与取管线 1.2、动态状态与顶点缓冲 0.0、绑定 0.7、后端绘制 1.0、收尾 0.4；回放按命令分：绘制类 0.0、其余 0.0
+[s2a] nvk present: 分时（交段）：显卡空着时提早交 0.0 段/帧（nvk_split_idle）、通道中间交 0.0 段/帧（nvk_split_pass，因反馈快照没交 0.0 次）；显卡空等（CPU 侧估计）每帧：等游戏 14.6、等回放 5.1、交后端 2.8 毫秒
+[s2a] nvk present: 分时（计时抽样）：每 32 帧（最长隔 1 秒）完整计 1 帧，本窗口计了 5 帧；绘制各步、开通道细分、贴图解析的等锁与持锁按计时的帧数求每帧毫秒（nvk_tm_full=1 每帧都计）
+[s2a] nvk present: 分时（开通道与取管线细分，每帧毫秒）：开通道 0.87、取管线 0.37（其中后端取与设 0.28）；全部通道开始：取附件视图 0.16、屏障 0.02、后端开通道 0.47、记写过 0.07
+[s2a] nvk present: 分时（贴图解析，每帧）：等锁 0.02 毫秒、持锁 0.14 毫秒、没见过的序号 26.9 个、新建视图 6.4 个、内容检查按纪元跳过 158 次；影子附件 0.01 毫秒；新贴图：后端建 0.30 毫秒、扫存储 0.02 毫秒、上传 0.0 张 0.00 毫秒、填零 0.7 张 0.07 毫秒、改由通道清零 1.4 张；内容检查：纪元没命中 76 次、逐页比对 0 页；按脏页日志核对 76 次（读事件 3 条）、日志不可用退回逐页 0.00 次
+[s2a] nvk present: 分时（通道，每帧）：146.0 个，共 38.5 百万像素；颜色附件载入 145.7 个；挂深度模板的 44.0 个，其中整个通道没用到它的 15.9 个；只有 0–1 笔绘制的 130.7 个（挂深度模板 34.2 / 不挂 96.5，共 23.6 百万像素；一笔都没画的 22.7 个）；同目标续接 4.9 次、挂起清除 41.8 条、缩小区域 0.0 个（共 0.0 百万像素）、影子附件 2.5 个（影子图新建 0.0、其中换格式或尺寸重建 0.0、复用 2.5）；开着的通道被结束的原因：换目标 111.0、通道中途的整屏清除 0.0、同一提交里第二次同步 2.9、超长通道中途先交 0.0、着色器写之后的游戏屏障 0.0
+[s2a] nvk present: 超集通道：每帧 4.0 笔因此没收通道
+[s2a] nvk tex-clear-fold: window attempts=0 parked=0 whole_hit=0 rejected=0 fallback=0 saved_clear=0 saved_full_barrier=0 saved_pass=0 disabled=0 shape=0 storage=0 view_policy=0 format_value=0 view_failed=0 park_order=0 park_ref=0 alias=0 capacity=0 clear_boundary=0 read=0 buffer=0 transfer=0 boundary=0 list_end=0 subrect_RenderArea=0 subrect_expanded=0 subrect_fallback=0 pass_mode=0 target=0 open_pass_cuts=0 read_pass_cuts=0 barrier=0 delayed=0 delayed_hit=0 delayed_fallback=0 crossed_passes=0
+[s2a] nvk present: 分时（绑定，每帧）：整组没重建直接沿用 404 个、整组重建后没发的阶段 49 个、段内切片表命中 405 块；可沿用却没用成：命令变 0、段变 0、全局写代号变 54、贴图登记代号变 42、程序变 10、base_instance 变 0、换过管线 174、逐项校验不过 0
+[s2a] nvk present: 分时（绑定重建，每帧）：重建 0 次共 0.00 毫秒（交后端 0.00；暂存与构造 0.00，其中驱动段 0.00、常量缓冲与支持块 0.00、其它 0.00；暂存里申请 0.00、拷贝 0.00）；常量缓冲暂存 670 次共 6740 KB（去重后真落暂存 3532 KB；其中程序自带常量段 214 次；交后端异步填 152 次、改内存前等填完 0 次（代拷 0 笔共 0 KB、撞上录制线程正在拷 0 次）；有还没落地的 GPU 写、直接绑镜像 25 次）、段内切片表命中 405 块；改 / 拷游戏内存的命令改在 GPU 上做 1 次
+[s2a] nvk present: 分时（上屏间隔分布）：不到 29 毫秒 15%、29–37.5 毫秒 70%、37.5–46 毫秒 11%、46–54 毫秒 1%、更长 2%
+[s2a] nvk present: 分时（帧间隔）：p50 33.0 毫秒、p99 67.0 毫秒、最长 255.0 毫秒、超过 33 毫秒 71 帧（占 51%）
+[s2a] nvk present: 分时（上传，每帧）：贴图整张上传 1.3 次共 2124 KB；池镜像同步 469 KB（其中直接写 418 KB）；缓冲解析：快路 675 次、逐页慢路 37 次（共查 117 页）、不受写跟踪 0 次（其中本次提交已同步免传 0 次）；脏页日志：事件 8 条、求交看位图 728 字、重建 0.00 次；块线性贴图按页传 0.0 次共 1 KB、被写但没变不传 0.0 次；解析分段：取镜像与快检 0.0、锁等待 0.0、慢路尾 0.0 毫秒（712 段/帧）；落地 16 次共 147 KB、新建镜像 0 次；显卡写登记 34 条共 1690 KB、同段合并 18 条省 1543 KB
+[s2a] nvk present: afbc_rt created_no_storage=41 upgraded_storage=0 upgraded_view_fmt=0 premarked_storage=0
+[s2a] nvk tex-byte-equal: 窗口合计 byte_equal_skipped=0 byte_changed=0 skipped_bytes=0
+[s2a] nvk present: 缺省生效（本窗口）：clear-only 通道裁附件 0 个；计算写边界只回写前缀 16 次、少回写 0 KB
+[s2a] nvk present: 分时（回写，每帧）：Finish 没等的提交 0.0 次；做完要写回的提交 1.0 次；事件 5.0、计数器报告 46.4（类型位图 0x10001）、遮挡事件 0.0、显卡写缓冲 16.2；这一窗口新建贴图的宽高 64 种；本可放行、因回写改成真等的同步：所等区间带时间戳 0.2、带事件或别的计数器或遮挡 0.2、带显卡写缓冲 0.2、只有之后的提交带回写 0.0
+[s2a] nvk present: 分时（写跟踪）：每帧缺页 9 次、宿主写前解保护 1 页、改保护 19 次共 964 页 0.3 毫秒
+[s2a] nvk present: 分时（取范围索引，每帧）：索引答 120 次（平均每次访问 16.9 个节点）、退回线性扫 0 次；池 1299 个（占用槽 1299）、本窗口登记 0.0 次
+[s2a] nvk present: 分时（线程内备忘，每帧）：池查找 备忘命中 2162 次 / 共 2225 次
+[s2a] nvk present: 分时（目标帧率）：第 1/1 段 131534.586–131539.587 秒（5.00 秒）：游戏申请交换间隔 2（目标 30.0 帧/秒、帧间隔 33.3 毫秒）；上屏 140 帧、实际 28.0 帧/秒、达标 93%；超过目标间隔 1.5 倍 4 帧、超过 100 毫秒 1 帧
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 14 次：帧 292 序号 2605 256x256 级 1 格式 0x29，写 0 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 1.31 毫秒，读的推迟了 -1 帧（暂存累计 16 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 15 次：帧 292 序号 2611 192x192 级 1 格式 0x6，写 6 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 0.34 毫秒，读的推迟了 -1 帧（暂存累计 16 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 16 次：帧 292 序号 2612 96x96 级 1 格式 0x6，写 2 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 0.04 毫秒，读的推迟了 -1 帧（暂存累计 16 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk present: 分时（实际上屏）：帧率= 间隔中位= 间隔P99= 间隔最大= 间隔>100ms=；原因=开关未启用 样本=0 待回收=0 迟到=0 丢失=0 异常=0
+[s2a] nvk present: 反馈快照池（每帧，近 141 帧）：新建 0.16 张、池命中 7.83 张、淘汰 0.00 张；池里现有 22 张 47 MB（上限 256 MB）
+[s2a] nvk present: 反馈快照（每帧，近 141 帧，按份）：借用上一份 同通道 7.7 / 跨通道 0.2；重拍原因 本段首拍 8.0 / 游戏屏障 5.9 / 计算写存储图像 0.0 / 源图被写 0.0；重拍绘制 13.0 笔
+[s2a] nvk present: 通道依赖只挡片元（每帧）：开通道前补顶点屏障 7.07 道、通道里重开补 3.04 道、该补却拆不开 0 次（累计）
+[s2a] nvk capture: 逐笔抓帧结束
+[s2a] [nvn] queue sync waits up to frame 300: QueueWaitSync 0, on a sync not fenced yet 0 (audit #1534 P1-23 probe)
+[s2a] nvk gpu: EASU 上屏 pass GPU 时间（近 300 帧平均，mode=1(5tap-fp16-cas) opt=1）：0.829 毫秒（只含该 pass，不含取图等待与缓存刷新）
+[s2a] [longframe] frame 295 (131539.72 s) whole frame 50.4 ms, submit+present 28.1 ms, GPU 12.3 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 26.5 ms cpu 24.4 ms; stages -
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 17 次：帧 322 序号 2605 256x256 级 1 格式 0x29，写 0 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 1.06 毫秒，读的推迟了 -1 帧（暂存累计 19 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 18 次：帧 322 序号 2611 192x192 级 1 格式 0x6，写 6 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 0.21 毫秒，读的推迟了 -1 帧（暂存累计 19 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 19 次：帧 322 序号 2612 96x96 级 1 格式 0x6，写 2 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 0.04 毫秒，读的推迟了 -1 帧（暂存累计 19 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] nvk shader: 程序累计：出包预编（库已打开）命中 8413 / 没有 0 / 坏 0 / 不可用 0（删 64 位能力声明 0）、离线库 0、跨局缓存 34、现场编 0、失败 0，VS 深度重映射 0、结果合并 前台 3 / 预热 0（读头 8332、没有可合并的常驻程序 9、没有缓存文件 8320、缓存文件坏 0；常驻比对键 9 个）、事实复用 命中 1、句柄坐标 照库种 0 / 报缺学 0、库键不同 整组 1039 / 单阶段 1453、库件备忘 命中 7281 / 记满未记 0（64939 KB）、库件准备复用 114
+[s2a] nvk shader: 出包预编库状态闸：新程序 放行 256、挡下 0；现场编 放行 0、挡下 0
+[s2a] [longframe] frame 315 (131540.40 s) whole frame 54.1 ms, submit+present 34.7 ms, GPU 12.6 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 1 first + 0 re-uploads, 0.6 MB / 0.4 ms; submit wall 33.5 ms cpu 29.6 ms; stages -
+[s2a] nvk gpu: report_ts 换算拿不到（第 1 次）why=5（10 查询失败 / 11 不可用 / 1 参数时序 / 2 窗口过半周期 / 3 越界 / 4 早于窗口 / 5 晚于窗口） raw=3531438102535 gpu=3531439935875 host=131540747336955 begin=131540745518517 end=131540747337371 dev=208 bits=48 period=52.0833 qr=0 corr=1832237
+[s2a] 【红】nvk unimpl: 未接：timestamp result_unavailable（首次，位置 0x0）
+[s2a] [longframe] frame 319 (131540.52 s) whole frame 46.9 ms, submit+present 31.3 ms, GPU 9.4 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 29.7 ms cpu 27.4 ms; stages -
+[s2a] [longframe] frame 322 (131540.63 s) whole frame 53.8 ms, submit+present 39.8 ms, GPU 12.7 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 38.9 ms cpu 35.5 ms; stages -
+[s2a] [longframe] frame 326 (131540.75 s) whole frame 51.6 ms, submit+present 22.4 ms, GPU 2.2 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 14 first + 5 re-uploads, 10.6 MB / 11.6 ms; submit wall 21.5 ms cpu 18.4 ms; stages -
+[s2a] nvk tex: GPU 写贴图按需落回游戏内存 第 20 次：帧 352 序号 2605 256x256 级 1 格式 0x29，写 0 块、CPU 改过留 0 块、显式写作废 0 块、后写的盖着 0 块，交织 1.77 毫秒，读的推迟了 -1 帧（暂存累计 20 次、推迟上传累计 0 次；推迟帧数分布 0/1/2/≥3 = 0/0/0/0）
+[s2a] [s2a-gpu-turbo] 帧间隔 5.0 s：≤17:2 ≤25:8 ≤34:87 ≤42:48 ≤51:3 ≤67:3 ≤100:0 >100:0 | p50 ≤34 p99 ≤67 ms | 慢帧 54 | 进程 CPU 6208 ms 监控线程 3 ms | GPU 锁频=开
+[s2a] nvk present: 分时：5.0 秒上屏 151 帧（每秒 30.1）；每帧：绘制 170 笔、队列提交 2.8 次共 8.2 毫秒（其中交后端 0.5）、等围栏 2.0 次共 0.0 毫秒（其中等同步 2.0 次 0.0 毫秒、Finish 0.0 次 0.0 毫秒）；段从提交到完成平均 2.0 毫秒；回放分三段：开段 0.1 / 回放 7.7 / 收尾 0.5 毫秒、等已完成 2.0 次、没真等 0.0 次；GPU 忙 5.9 毫秒；通道 70.2 个、交上屏 1.2 毫秒
+[s2a] nvk present: 分时（命令段，每帧）：主段 1.0、前置传输段 0.0、中途交段 按笔数 1.8 / 超长通道 0.0 / 遮挡复位 0.0、旁路段 0.00、补点亮 0.00；后端 开段 3.8 次共 0.37 毫秒（新建命令池 0.00 个、取池加重置 0.31 毫秒）、交段 2.8 次共 2.37 毫秒；时间戳查询池 新建 0.00 / 复用 2.75 个
+[s2a] nvk present: 分时（异步回放估算，每帧）：回放 8.2 毫秒、同线程两次提交之间游戏自己 25.0 毫秒；回放挪出游戏线程后可省：1 档（每次提交前跑空）7.1、2 档上限 7.3 毫秒；等的是最近一次提交的栅栏 2.0 次（异步后要整条跑空）
+[s2a] nvk shader: 程序累计：出包预编（库已打开）命中 8439 / 没有 0 / 坏 0 / 不可用 0（删 64 位能力声明 0）、离线库 0、跨局缓存 34、现场编 0、失败 0，VS 深度重映射 0、结果合并 前台 3 / 预热 0（读头 8358、没有可合并的常驻程序 9、没有缓存文件 8346、缓存文件坏 0；常驻比对键 9 个）、事实复用 命中 1、句柄坐标 照库种 0 / 报缺学 0、库键不同 整组 1039 / 单阶段 1453、库件备忘 命中 7307 / 记满未记 0（64939 KB）、库件准备复用 125
+[s2a] nvk present: 分时（上屏线程 CPU，每帧）：两次上屏之间墙钟 33.2 毫秒、本线程 CPU 8.0 毫秒（占 24%）；同线程样本 151、跨线程样本 0（不计）
+[s2a] nvk present: 三条时间线（每帧）：墙钟 33.2 毫秒；游戏线程 CPU 8.0（提交回放 CPU 7.2 / 墙钟 8.2，等 GPU 墙钟 0.0 / CPU 0.0，其余 CPU 0.7）、不在 CPU 上 25.2（其中等 GPU 0.0）；GPU 段内 0.0、段间空着 0.0（0.0 段，无时间戳读数（需开启 debug.s2a.nvk_diag 的 GPUTIME 位））；提交与上屏同线程 151 / 不同 0
+[s2a] nvk present: 分时（绘制各步，每帧毫秒）：取程序 0.4、顶点流与索引 0.6、取贴图视图 0.7、开通道与取管线 1.2、动态状态与顶点缓冲 0.1、绑定 0.7、后端绘制 0.9、收尾 0.2；回放按命令分：绘制类 0.0、其余 0.0
+[s2a] nvk present: 分时（其余命令里最费时的）：（开关 nvk_exec_tm 关着）；派发 3.8 次共 0.2 毫秒（取程序 0.0、取资源 0.0、间接携程 0.0、收通道 0.0、取管线与绑定与交后端 0.1；每次扫 7.7 项）、换目标 75.7 次（其中收通道共 0.0 毫秒）、收通道 70.2 次
+[s2a] nvk present: 分时（绘制各步，每帧毫秒）：取程序 0.4、顶点流与索引 0.6、取贴图视图 0.7、开通道与取管线 1.2、动态状态与顶点缓冲 0.1、绑定 0.7、后端绘制 0.9、收尾 0.2；回放按命令分：绘制类 0.0、其余 0.0
+[s2a] nvk present: 分时（交段）：显卡空着时提早交 0.0 段/帧（nvk_split_idle）、通道中间交 0.0 段/帧（nvk_split_pass，因反馈快照没交 0.0 次）；显卡空等（CPU 侧估计）每帧：等游戏 23.1、等回放 3.6、交后端 1.5 毫秒
+[s2a] nvk present: 分时（计时抽样）：每 32 帧（最长隔 1 秒）完整计 1 帧，本窗口计了 5 帧；绘制各步、开通道细分、贴图解析的等锁与持锁按计时的帧数求每帧毫秒（nvk_tm_full=1 每帧都计）
+[s2a] nvk present: 分时（开通道与取管线细分，每帧毫秒）：开通道 0.84、取管线 0.34（其中后端取与设 0.21）；全部通道开始：取附件视图 0.11、屏障 0.02、后端开通道 0.35、记写过 0.05
+[s2a] nvk present: 分时（贴图解析，每帧）：等锁 0.01 毫秒、持锁 0.26 毫秒、没见过的序号 7.3 个、新建视图 0.1 个、内容检查按纪元跳过 119 次；影子附件 0.00 毫秒；新贴图：后端建 0.01 毫秒、扫存储 0.00 毫秒、上传 0.0 张 0.00 毫秒、填零 0.0 张 0.00 毫秒、改由通道清零 0.0 张；内容检查：纪元没命中 34 次、逐页比对 0 页；按脏页日志核对 34 次（读事件 0 条）、日志不可用退回逐页 0.00 次；上传时加保护没落地 1 次（窗口合计，下一次重传）
+[s2a] nvk present: 分时（通道，每帧）：70.2 个，共 26.3 百万像素；颜色附件载入 65.3 个；挂深度模板的 11.3 个，其中整个通道没用到它的 3.9 个；只有 0–1 笔绘制的 58.1 个（挂深度模板 8.8 / 不挂 49.3，共 10.4 百万像素；一笔都没画的 6.8 个）；同目标续接 3.2 次、挂起清除 16.1 条、缩小区域 0.0 个（共 0.0 百万像素）、影子附件 0.0 个（影子图新建 0.0、其中换格式或尺寸重建 0.0、复用 0.0）；开着的通道被结束的原因：换目标 58.0、通道中途的整屏清除 0.0、同一提交里第二次同步 1.1、超长通道中途先交 0.0、着色器写之后的游戏屏障 0.0
+[s2a] nvk present: 超集通道：每帧 0.8 笔因此没收通道
+[s2a] nvk tex-clear-fold: window attempts=0 parked=0 whole_hit=0 rejected=0 fallback=0 saved_clear=0 saved_full_barrier=0 saved_pass=0 disabled=0 shape=0 storage=0 view_policy=0 format_value=0 view_failed=0 park_order=0 park_ref=0 alias=0 capacity=0 clear_boundary=0 read=0 buffer=0 transfer=0 boundary=0 list_end=0 subrect_RenderArea=0 subrect_expanded=0 subrect_fallback=0 pass_mode=0 target=0 open_pass_cuts=0 read_pass_cuts=0 barrier=0 delayed=0 delayed_hit=0 delayed_fallback=0 crossed_passes=0
+[s2a] nvk present: 分时（绑定，每帧）：整组没重建直接沿用 204 个、整组重建后没发的阶段 17 个、段内切片表命中 119 块；可沿用却没用成：命令变 0、段变 0、全局写代号变 11、贴图登记代号变 12、程序变 7、base_instance 变 0、换过管线 34、逐项校验不过 0
+[s2a] nvk present: 分时（绑定重建，每帧）：重建 0 次共 0.00 毫秒（交后端 0.00；暂存与构造 0.00，其中驱动段 0.00、常量缓冲与支持块 0.00、其它 0.00；暂存里申请 0.00、拷贝 0.00）；常量缓冲暂存 332 次共 2879 KB（去重后真落暂存 1475 KB；其中程序自带常量段 184 次；交后端异步填 112 次、改内存前等填完 0 次（代拷 0 笔共 0 KB、撞上录制线程正在拷 0 次）；有还没落地的 GPU 写、直接绑镜像 6 次）、段内切片表命中 119 块；改 / 拷游戏内存的命令改在 GPU 上做 0 次
+[s2a] nvk present: 分时（上屏间隔分布）：不到 29 毫秒 7%、29–37.5 毫秒 88%、37.5–46 毫秒 2%、46–54 毫秒 3%、更长 0%
+[s2a] nvk present: 分时（帧间隔）：p50 33.0 毫秒、p99 53.0 毫秒、最长 53.0 毫秒、超过 33 毫秒 72 帧（占 48%）
+[s2a] nvk present: 分时（上传，每帧）：贴图整张上传 0.2 次共 70 KB；池镜像同步 108 KB（其中直接写 87 KB）；缓冲解析：快路 404 次、逐页慢路 15 次（共查 27 页）、不受写跟踪 0 次（其中本次提交已同步免传 0 次）；脏页日志：事件 3 条、求交看位图 421 字、重建 0.00 次；线性贴图按脏行传 0.1 次共 9 行；解析分段：取镜像与快检 0.0、锁等待 0.0、慢路尾 0.0 毫秒（419 段/帧）；落地 5 次共 40 KB、新建镜像 0 次；显卡写区间里不搬 1 KB；显卡写登记 9 条共 399 KB、同段合并 4 条省 359 KB
+[s2a] nvk present: afbc_rt created_no_storage=7 upgraded_storage=0 upgraded_view_fmt=0 premarked_storage=0
+[s2a] nvk tex-byte-equal: 窗口合计 byte_equal_skipped=0 byte_changed=0 skipped_bytes=0
+[s2a] nvk present: 缺省生效（本窗口）：clear-only 通道裁附件 0 个；计算写边界只回写前缀 8 次、少回写 0 KB
+[s2a] nvk present: 分时（回写，每帧）：Finish 没等的提交 0.0 次；做完要写回的提交 1.0 次；事件 5.0、计数器报告 17.9（类型位图 0x10001）、遮挡事件 0.0、显卡写缓冲 4.8；这一窗口新建贴图的宽高 30 种；本可放行、因回写改成真等的同步：所等区间带时间戳 0.0、带事件或别的计数器或遮挡 0.0、带显卡写缓冲 0.0、只有之后的提交带回写 0.0
+[s2a] nvk present: 分时（写跟踪）：每帧缺页 3 次、宿主写前解保护 0 页、改保护 7 次共 259 页 0.1 毫秒
+[s2a] nvk present: 分时（取范围索引，每帧）：索引答 50 次（平均每次访问 16.3 个节点）、退回线性扫 0 次；池 1302 个（占用槽 1302）、本窗口登记 0.0 次
+[s2a] nvk present: 分时（线程内备忘，每帧）：池查找 备忘命中 1081 次 / 共 1098 次
+[s2a] nvk present: 分时（目标帧率）：第 1/1 段 131539.587–131544.599 秒（5.01 秒）：游戏申请交换间隔 2（目标 30.0 帧/秒、帧间隔 33.3 毫秒）；上屏 151 帧、实际 30.1 帧/秒、达标 100%；超过目标间隔 1.5 倍 4 帧、超过 100 毫秒 0 帧
+[s2a] nvk present: 分时（实际上屏）：帧率= 间隔中位= 间隔P99= 间隔最大= 间隔>100ms=；原因=开关未启用 样本=0 待回收=0 迟到=0 丢失=0 异常=0
+[s2a] nvk present: 反馈快照池（每帧，近 151 帧）：新建 0.00 张、池命中 1.89 张、淘汰 0.00 张；池里现有 23 张 47 MB（上限 256 MB）
+[s2a] nvk present: 反馈快照（每帧，近 151 帧，按份）：借用上一份 同通道 0.8 / 跨通道 0.0；重拍原因 本段首拍 1.9 / 游戏屏障 1.4 / 计算写存储图像 0.0 / 源图被写 0.0；重拍绘制 3.1 笔
+[s2a] nvk present: 通道依赖只挡片元（每帧）：开通道前补顶点屏障 2.87 道、通道里重开补 0.66 道、该补却拆不开 0 次（累计）
+[s2a] [nvn] present thread time-constraint policy (period 33.333 ms, computation 7.745 ms) set; kernel now holds period 0.000 / computation 0.000 / constraint 0.000 ms (read back failed)
+[s2a] [s2a-gpu-turbo] GPU 锁频关 原因=没有收益
+[s2a] [s2a-gpu-turbo] 帧间隔 5.0 s：≤17:0 ≤25:0 ≤34:115 ≤42:35 ≤51:0 ≤67:0 ≤100:0 >100:0 | p50 ≤34 p99 ≤42 ms | 慢帧 35 | 进程 CPU 4088 ms 监控线程 4 ms | GPU 锁频=暂缓
+[s2a] nvk present: 分时：5.0 秒上屏 150 帧（每秒 30.0）；每帧：绘制 164 笔、队列提交 2.7 次共 6.0 毫秒（其中交后端 0.4）、等围栏 2.0 次共 0.0 毫秒（其中等同步 2.0 次 0.0 毫秒、Finish 0.0 次 0.0 毫秒）；段从提交到完成平均 1.6 毫秒；回放分三段：开段 0.1 / 回放 5.6 / 收尾 0.4 毫秒、等已完成 2.0 次、没真等 0.0 次；GPU 忙 4.3 毫秒；通道 42.6 个、交上屏 1.1 毫秒
+[s2a] nvk present: 分时（命令段，每帧）：主段 1.0、前置传输段 0.0、中途交段 按笔数 1.7 / 超长通道 0.0 / 遮挡复位 0.0、旁路段 0.00、补点亮 0.00；后端 开段 3.7 次共 0.22 毫秒（新建命令池 0.00 个、取池加重置 0.16 毫秒）、交段 2.7 次共 1.43 毫秒；时间戳查询池 新建 0.00 / 复用 2.72 个
+[s2a] nvk present: 分时（异步回放估算，每帧）：回放 6.0 毫秒、同线程两次提交之间游戏自己 27.3 毫秒；回放挪出游戏线程后可省：1 档（每次提交前跑空）6.0、2 档上限 6.0 毫秒；等的是最近一次提交的栅栏 2.0 次（异步后要整条跑空）
+[s2a] nvk present: 分时（上屏线程 CPU，每帧）：两次上屏之间墙钟 33.3 毫秒、本线程 CPU 5.9 毫秒（占 18%）；同线程样本 150、跨线程样本 0（不计）
+[s2a] nvk present: 三条时间线（每帧）：墙钟 33.3 毫秒；游戏线程 CPU 5.9（提交回放 CPU 5.1 / 墙钟 6.0，等 GPU 墙钟 0.0 / CPU 0.0，其余 CPU 0.7）、不在 CPU 上 27.5（其中等 GPU 0.0）；GPU 段内 0.0、段间空着 0.0（0.0 段，无时间戳读数（需开启 debug.s2a.nvk_diag 的 GPUTIME 位））；提交与上屏同线程 150 / 不同 0
+[s2a] nvk present: 分时（绘制各步，每帧毫秒）：取程序 0.3、顶点流与索引 0.6、取贴图视图 0.6、开通道与取管线 1.0、动态状态与顶点缓冲 0.1、绑定 0.7、后端绘制 0.8、收尾 0.0；回放按命令分：绘制类 0.0、其余 0.0
+[s2a] nvk present: 分时（其余命令里最费时的）：（开关 nvk_exec_tm 关着）；派发 0.0 次共 0.0 毫秒（取程序 0.0、取资源 0.0、间接携程 0.0、收通道 0.0、取管线与绑定与交后端 0.0；每次扫 0.0 项）、换目标 48.5 次（其中收通道共 0.0 毫秒）、收通道 42.6 次
+[s2a] nvk present: 分时（绘制各步，每帧毫秒）：取程序 0.3、顶点流与索引 0.6、取贴图视图 0.6、开通道与取管线 1.0、动态状态与顶点缓冲 0.1、绑定 0.7、后端绘制 0.8、收尾 0.0；回放按命令分：绘制类 0.0、其余 0.0
+[s2a] nvk present: 分时（交段）：显卡空着时提早交 0.0 段/帧（nvk_split_idle）、通道中间交 0.0 段/帧（nvk_split_pass，因反馈快照没交 0.0 次）；显卡空等（CPU 侧估计）每帧：等游戏 26.0、等回放 3.0、交后端 0.9 毫秒
+[s2a] nvk present: 分时（计时抽样）：每 32 帧（最长隔 1 秒）完整计 1 帧，本窗口计了 5 帧；绘制各步、开通道细分、贴图解析的等锁与持锁按计时的帧数求每帧毫秒（nvk_tm_full=1 每帧都计）
+[s2a] nvk present: 分时（开通道与取管线细分，每帧毫秒）：开通道 0.68、取管线 0.30（其中后端取与设 0.19）；全部通道开始：取附件视图 0.07、屏障 0.01、后端开通道 0.29、记写过 0.03
+[s2a] nvk present: 分时（贴图解析，每帧）：等锁 0.01 毫秒、持锁 0.12 毫秒、没见过的序号 1.6 个、新建视图 0.0 个、内容检查按纪元跳过 135 次；影子附件 0.00 毫秒；新贴图：后端建 0.00 毫秒、扫存储 0.00 毫秒、上传 0.0 张 0.00 毫秒、填零 0.0 张 0.00 毫秒、改由通道清零 0.0 张；内容检查：纪元没命中 23 次、逐页比对 0 页；按脏页日志核对 23 次（读事件 0 条）、日志不可用退回逐页 0.00 次
+[s2a] nvk present: 分时（通道，每帧）：42.6 个，共 20.5 百万像素；颜色附件载入 35.1 个；挂深度模板的 0.0 个，其中整个通道没用到它的 0.0 个；只有 0–1 笔绘制的 32.8 个（挂深度模板 0.0 / 不挂 32.8，共 5.7 百万像素；一笔都没画的 3.1 个）；同目标续接 2.8 次、挂起清除 7.5 条、缩小区域 0.0 个（共 0.0 百万像素）、影子附件 0.0 个（影子图新建 0.0、其中换格式或尺寸重建 0.0、复用 0.0）；开着的通道被结束的原因：换目标 36.8、通道中途的整屏清除 0.0、同一提交里第二次同步 0.0、超长通道中途先交 0.0、着色器写之后的游戏屏障 0.0
+[s2a] nvk tex-clear-fold: window attempts=0 parked=0 whole_hit=0 rejected=0 fallback=0 saved_clear=0 saved_full_barrier=0 saved_pass=0 disabled=0 shape=0 storage=0 view_policy=0 format_value=0 view_failed=0 park_order=0 park_ref=0 alias=0 capacity=0 clear_boundary=0 read=0 buffer=0 transfer=0 boundary=0 list_end=0 subrect_RenderArea=0 subrect_expanded=0 subrect_fallback=0 pass_mode=0 target=0 open_pass_cuts=0 read_pass_cuts=0 barrier=0 delayed=0 delayed_hit=0 delayed_fallback=0 crossed_passes=0
+[s2a] nvk present: 分时（绑定，每帧）：整组没重建直接沿用 194 个、整组重建后没发的阶段 18 个、段内切片表命中 65 块；可沿用却没用成：命令变 0、段变 0、全局写代号变 0、贴图登记代号变 14、程序变 6、base_instance 变 0、换过管线 1、逐项校验不过 0
+[s2a] nvk present: 分时（绑定重建，每帧）：重建 0 次共 0.00 毫秒（交后端 0.00；暂存与构造 0.00，其中驱动段 0.00、常量缓冲与支持块 0.00、其它 0.00；暂存里申请 0.00、拷贝 0.00）；常量缓冲暂存 290 次共 1585 KB（去重后真落暂存 826 KB；其中程序自带常量段 195 次；交后端异步填 120 次、改内存前等填完 0 次（代拷 0 笔共 0 KB、撞上录制线程正在拷 0 次）；有还没落地的 GPU 写、直接绑镜像 0 次）、段内切片表命中 65 块；改 / 拷游戏内存的命令改在 GPU 上做 0 次
+[s2a] nvk present: 分时（上屏间隔分布）：不到 29 毫秒 1%、29–37.5 毫秒 99%、37.5–46 毫秒 1%、46–54 毫秒 0%、更长 0%
+[s2a] nvk present: 分时（帧间隔）：p50 33.0 毫秒、p99 37.0 毫秒、最长 38.0 毫秒、超过 33 毫秒 74 帧（占 49%）
+[s2a] nvk present: 分时（上传，每帧）：贴图整张上传 0.1 次共 1 KB；池镜像同步 21 KB（其中直接写 21 KB）；缓冲解析：快路 347 次、逐页慢路 5 次（共查 5 页）、不受写跟踪 0 次（其中本次提交已同步免传 0 次）；脏页日志：事件 1 条、求交看位图 353 字、重建 0.00 次；解析分段：取镜像与快检 0.0、锁等待 0.0、慢路尾 0.0 毫秒（353 段/帧）；落地 0 次共 0 KB、新建镜像 0 次
+[s2a] nvk present: afbc_rt created_no_storage=0 upgraded_storage=0 upgraded_view_fmt=0 premarked_storage=0
+[s2a] nvk tex-byte-equal: 窗口合计 byte_equal_skipped=0 byte_changed=0 skipped_bytes=0
+[s2a] nvk present: 缺省生效（本窗口）：clear-only 通道裁附件 0 个；计算写边界只回写前缀 0 次、少回写 0 KB
+[s2a] nvk present: 分时（回写，每帧）：Finish 没等的提交 0.0 次；做完要写回的提交 1.0 次；事件 5.0、计数器报告 8.1（类型位图 0x10001）、遮挡事件 0.0、显卡写缓冲 0.0；这一窗口新建贴图的宽高 9 种；本可放行、因回写改成真等的同步：所等区间带时间戳 0.0、带事件或别的计数器或遮挡 0.0、带显卡写缓冲 0.0、只有之后的提交带回写 0.0
+[s2a] nvk present: 分时（写跟踪）：每帧缺页 1 次、宿主写前解保护 0 页、改保护 2 次共 128 页 0.1 毫秒
+[s2a] nvk present: 分时（取范围索引，每帧）：索引答 28 次（平均每次访问 16.0 个节点）、退回线性扫 0 次；池 1302 个（占用槽 1302）、本窗口登记 0.0 次
+[s2a] nvk present: 分时（线程内备忘，每帧）：池查找 备忘命中 838 次 / 共 838 次
+[s2a] nvk present: 分时（目标帧率）：第 1/1 段 131544.599–131549.600 秒（5.00 秒）：游戏申请交换间隔 2（目标 30.0 帧/秒、帧间隔 33.3 毫秒）；上屏 150 帧、实际 30.0 帧/秒、达标 100%；超过目标间隔 1.5 倍 0 帧、超过 100 毫秒 0 帧
+[s2a] nvk present: 分时（实际上屏）：帧率= 间隔中位= 间隔P99= 间隔最大= 间隔>100ms=；原因=开关未启用 样本=0 待回收=0 迟到=0 丢失=0 异常=0
+[s2a] nvk present: 反馈快照池（每帧，近 151 帧）：新建 0.00 张、池命中 0.00 张、淘汰 0.00 张；池里现有 23 张 47 MB（上限 256 MB）
+[s2a] nvk present: 反馈快照（每帧，近 151 帧，按份）：借用上一份 同通道 0.0 / 跨通道 0.0；重拍原因 本段首拍 0.0 / 游戏屏障 0.0 / 计算写存储图像 0.0 / 源图被写 0.0；重拍绘制 0.0 笔
+[s2a] nvk present: 通道依赖只挡片元（每帧）：开通道前补顶点屏障 1.00 道、通道里重开补 0.00 道、该补却拆不开 0 次（累计）
+[s2a] nvk present: 第 600 帧已交给呈现：源 #2（格式 0x25，GPU 写过）2346x1080 裁剪 0,0 2346x1080 → 屏 2608x1200 的 0,0 2608x1200（丢 0）；累计绘制 87494 笔、跳过 153 笔
+[s2a] nvk present: 未接计数：pass no_attachment 153;draw pass_begin_failed 153;timestamp result_unavailable 1;
+[s2a] nvk gpu: EASU 上屏 pass GPU 时间（近 300 帧平均，mode=1(5tap-fp16-cas) opt=1）：0.732 毫秒（只含该 pass，不含取图等待与缓存刷新）
+[s2a] [s2a-gpu-turbo] 帧间隔 5.0 s：≤17:0 ≤25:0 ≤34:110 ≤42:40 ≤51:0 ≤67:0 ≤100:0 >100:0 | p50 ≤34 p99 ≤42 ms | 慢帧 40 | 进程 CPU 4330 ms 监控线程 4 ms | GPU 锁频=暂缓
+[s2a] nvk present: 分时：5.0 秒上屏 150 帧（每秒 30.0）；每帧：绘制 180 笔、队列提交 3.0 次共 6.6 毫秒（其中交后端 0.4）、等围栏 2.0 次共 0.0 毫秒（其中等同步 2.0 次 0.0 毫秒、Finish 0.0 次 0.0 毫秒）；段从提交到完成平均 2.6 毫秒；回放分三段：开段 0.1 / 回放 6.1 / 收尾 0.4 毫秒、等已完成 2.0 次、没真等 0.0 次；GPU 忙 6.1 毫秒；通道 44.0 个、交上屏 1.3 毫秒
+[s2a] nvk present: 分时（命令段，每帧）：主段 1.0、前置传输段 0.0、中途交段 按笔数 2.0 / 超长通道 0.0 / 遮挡复位 0.0、旁路段 0.00、补点亮 0.00；后端 开段 4.0 次共 0.24 毫秒（新建命令池 0.00 个、取池加重置 0.17 毫秒）、交段 3.0 次共 1.61 毫秒；时间戳查询池 新建 0.00 / 复用 3.00 个
+[s2a] nvk present: 分时（异步回放估算，每帧）：回放 6.6 毫秒、同线程两次提交之间游戏自己 26.7 毫秒；回放挪出游戏线程后可省：1 档（每次提交前跑空）6.6、2 档上限 6.6 毫秒；等的是最近一次提交的栅栏 2.0 次（异步后要整条跑空）
+[s2a] nvk present: 分时（上屏线程 CPU，每帧）：两次上屏之间墙钟 33.3 毫秒、本线程 CPU 6.3 毫秒（占 19%）；同线程样本 150、跨线程样本 0（不计）
+[s2a] nvk present: 三条时间线（每帧）：墙钟 33.3 毫秒；游戏线程 CPU 6.3（提交回放 CPU 5.6 / 墙钟 6.6，等 GPU 墙钟 0.0 / CPU 0.0，其余 CPU 0.8）、不在 CPU 上 27.0（其中等 GPU 0.0）；GPU 段内 0.0、段间空着 0.0（0.0 段，无时间戳读数（需开启 debug.s2a.nvk_diag 的 GPUTIME 位））；提交与上屏同线程 150 / 不同 0
+[s2a] nvk present: 分时（绘制各步，每帧毫秒）：取程序 0.4、顶点流与索引 0.7、取贴图视图 0.5、开通道与取管线 1.0、动态状态与顶点缓冲 0.1、绑定 0.7、后端绘制 0.8、收尾 0.0；回放按命令分：绘制类 0.0、其余 0.0
+[s2a] nvk present: 分时（其余命令里最费时的）：（开关 nvk_exec_tm 关着）；派发 0.0 次共 0.0 毫秒（取程序 0.0、取资源 0.0、间接携程 0.0、收通道 0.0、取管线与绑定与交后端 0.0；每次扫 0.0 项）、换目标 49.0 次（其中收通道共 0.0 毫秒）、收通道 44.0 次
+[s2a] nvk present: 分时（绘制各步，每帧毫秒）：取程序 0.4、顶点流与索引 0.7、取贴图视图 0.5、开通道与取管线 1.0、动态状态与顶点缓冲 0.1、绑定 0.7、后端绘制 0.8、收尾 0.0；回放按命令分：绘制类 0.0、其余 0.0
+[s2a] nvk present: 分时（交段）：显卡空着时提早交 0.0 段/帧（nvk_split_idle）、通道中间交 0.0 段/帧（nvk_split_pass，因反馈快照没交 0.0 次）；显卡空等（CPU 侧估计）每帧：等游戏 24.6、等回放 2.7、交后端 0.8 毫秒
+[s2a] nvk present: 分时（计时抽样）：每 32 帧（最长隔 1 秒）完整计 1 帧，本窗口计了 5 帧；绘制各步、开通道细分、贴图解析的等锁与持锁按计时的帧数求每帧毫秒（nvk_tm_full=1 每帧都计）
+[s2a] nvk present: 分时（开通道与取管线细分，每帧毫秒）：开通道 0.74、取管线 0.31（其中后端取与设 0.19）；全部通道开始：取附件视图 0.18、屏障 0.01、后端开通道 0.28、记写过 0.03
+[s2a] nvk present: 分时（贴图解析，每帧）：等锁 0.01 毫秒、持锁 0.10 毫秒、没见过的序号 2.0 个、新建视图 0.0 个、内容检查按纪元跳过 152 次；影子附件 0.00 毫秒；新贴图：后端建 0.00 毫秒、扫存储 0.00 毫秒、上传 0.0 张 0.00 毫秒、填零 0.0 张 0.00 毫秒、改由通道清零 0.0 张；内容检查：纪元没命中 25 次、逐页比对 0 页；按脏页日志核对 25 次（读事件 0 条）、日志不可用退回逐页 0.00 次
+[s2a] nvk present: 分时（通道，每帧）：44.0 个，共 21.9 百万像素；颜色附件载入 36.0 个；挂深度模板的 0.0 个，其中整个通道没用到它的 0.0 个；只有 0–1 笔绘制的 34.0 个（挂深度模板 0.0 / 不挂 34.0，共 6.4 百万像素；一笔都没画的 4.0 个）；同目标续接 3.0 次、挂起清除 8.0 条、缩小区域 0.0 个（共 0.0 百万像素）、影子附件 0.0 个（影子图新建 0.0、其中换格式或尺寸重建 0.0、复用 0.0）；开着的通道被结束的原因：换目标 37.0、通道中途的整屏清除 0.0、同一提交里第二次同步 0.0、超长通道中途先交 0.0、着色器写之后的游戏屏障 0.0
+[s2a] nvk tex-clear-fold: window attempts=0 parked=0 whole_hit=0 rejected=0 fallback=0 saved_clear=0 saved_full_barrier=0 saved_pass=0 disabled=0 shape=0 storage=0 view_policy=0 format_value=0 view_failed=0 park_order=0 park_ref=0 alias=0 capacity=0 clear_boundary=0 read=0 buffer=0 transfer=0 boundary=0 list_end=0 subrect_RenderArea=0 subrect_expanded=0 subrect_fallback=0 pass_mode=0 target=0 open_pass_cuts=0 read_pass_cuts=0 barrier=0 delayed=0 delayed_hit=0 delayed_fallback=0 crossed_passes=0
+[s2a] nvk present: 分时（绑定，每帧）：整组没重建直接沿用 220 个、整组重建后没发的阶段 19 个、段内切片表命中 73 块；可沿用却没用成：命令变 0、段变 0、全局写代号变 0、贴图登记代号变 15、程序变 6、base_instance 变 0、换过管线 0、逐项校验不过 0
+[s2a] nvk present: 分时（绑定重建，每帧）：重建 0 次共 0.00 毫秒（交后端 0.00；暂存与构造 0.00，其中驱动段 0.00、常量缓冲与支持块 0.00、其它 0.00；暂存里申请 0.00、拷贝 0.00）；常量缓冲暂存 323 次共 1600 KB（去重后真落暂存 852 KB；其中程序自带常量段 214 次；交后端异步填 135 次、改内存前等填完 0 次（代拷 0 笔共 0 KB、撞上录制线程正在拷 0 次）；有还没落地的 GPU 写、直接绑镜像 0 次）、段内切片表命中 73 块；改 / 拷游戏内存的命令改在 GPU 上做 0 次
+[s2a] nvk present: 分时（上屏间隔分布）：不到 29 毫秒 1%、29–37.5 毫秒 97%、37.5–46 毫秒 2%、46–54 毫秒 0%、更长 0%
+[s2a] nvk present: 分时（帧间隔）：p50 33.0 毫秒、p99 38.0 毫秒、最长 38.0 毫秒、超过 33 毫秒 78 帧（占 52%）
+[s2a] nvk present: 分时（上传，每帧）：贴图整张上传 0.0 次共 0 KB；池镜像同步 24 KB（其中直接写 24 KB）；缓冲解析：快路 382 次、逐页慢路 6 次（共查 6 页）、不受写跟踪 0 次（其中本次提交已同步免传 0 次）；脏页日志：事件 1 条、求交看位图 388 字、重建 0.00 次；解析分段：取镜像与快检 0.0、锁等待 0.0、慢路尾 0.0 毫秒（388 段/帧）；落地 0 次共 0 KB、新建镜像 0 次
+[s2a] nvk present: afbc_rt created_no_storage=0 upgraded_storage=0 upgraded_view_fmt=0 premarked_storage=0
+[s2a] nvk tex-byte-equal: 窗口合计 byte_equal_skipped=0 byte_changed=0 skipped_bytes=0
+[s2a] nvk present: 缺省生效（本窗口）：clear-only 通道裁附件 0 个；计算写边界只回写前缀 0 次、少回写 0 KB
+[s2a] nvk present: 分时（回写，每帧）：Finish 没等的提交 0.0 次；做完要写回的提交 1.0 次；事件 5.0、计数器报告 9.0（类型位图 0x10001）、遮挡事件 0.0、显卡写缓冲 0.0；这一窗口新建贴图的宽高 2 种；本可放行、因回写改成真等的同步：所等区间带时间戳 0.0、带事件或别的计数器或遮挡 0.0、带显卡写缓冲 0.0、只有之后的提交带回写 0.0
+[s2a] nvk present: 分时（写跟踪）：每帧缺页 1 次、宿主写前解保护 0 页、改保护 2 次共 128 页 0.1 毫秒
+[s2a] nvk present: 分时（取范围索引，每帧）：索引答 31 次（平均每次访问 16.1 个节点）、退回线性扫 0 次；池 1302 个（占用槽 1302）、本窗口登记 0.0 次
+[s2a] nvk present: 分时（线程内备忘，每帧）：池查找 备忘命中 919 次 / 共 919 次
+[s2a] nvk present: 分时（目标帧率）：第 1/1 段 131549.600–131554.601 秒（5.00 秒）：游戏申请交换间隔 2（目标 30.0 帧/秒、帧间隔 33.3 毫秒）；上屏 150 帧、实际 30.0 帧/秒、达标 100%；超过目标间隔 1.5 倍 0 帧、超过 100 毫秒 0 帧
+[s2a] nvk present: 分时（实际上屏）：帧率= 间隔中位= 间隔P99= 间隔最大= 间隔>100ms=；原因=开关未启用 样本=0 待回收=0 迟到=0 丢失=0 异常=0
+[s2a] nvk present: 反馈快照池（每帧，近 151 帧）：新建 0.00 张、池命中 0.00 张、淘汰 0.00 张；池里现有 23 张 47 MB（上限 256 MB）
+[s2a] nvk present: 反馈快照（每帧，近 151 帧，按份）：借用上一份 同通道 0.0 / 跨通道 0.0；重拍原因 本段首拍 0.0 / 游戏屏障 0.0 / 计算写存储图像 0.0 / 源图被写 0.0；重拍绘制 0.0 笔
+[s2a] nvk present: 通道依赖只挡片元（每帧）：开通道前补顶点屏障 1.00 道、通道里重开补 0.00 道、该补却拆不开 0 次（累计）
+[s2a] [s2a-gpu-turbo] 帧间隔 5.0 s：≤17:0 ≤25:0 ≤34:116 ≤42:34 ≤51:0 ≤67:0 ≤100:0 >100:0 | p50 ≤34 p99 ≤42 ms | 慢帧 34 | 进程 CPU 4311 ms 监控线程 4 ms | GPU 锁频=暂缓
+[s2a] [nvn] present thread time-constraint policy (period 33.333 ms, computation 9.852 ms) set; kernel now holds period 0.000 / computation 0.000 / constraint 0.000 ms (read back failed)
+[S2A 内存] 第 30 秒：GC 堆 109 MB、已提交 127 MB、分堆（上次回收后）SOH 6 MB / LOH 88 MB / POH 14 MB、峰值 6 MB / 88 MB / 14 MB、GC 认定可用上限 15084 MB、高负载阈值 13575 MB、内存负载 7391 MB；进程足迹 2456 MB、系统给本进程剩余 取不到（当前平台不提供此指标）；GC 次数 8 / 5 / 4（0 / 1 / 2 代）、累计停顿 17 ms、累计分配 139 MB；GCSegmentSize 未设、服务器 GC 否、GCHeapHardLimit 未设、GCHeapHardLimitPercent 未设
+[s2a] nvk present: 分时：5.0 秒上屏 151 帧（每秒 30.0）；每帧：绘制 136 笔、队列提交 2.3 次共 5.7 毫秒（其中交后端 0.5）、等围栏 2.0 次共 0.0 毫秒（其中等同步 2.0 次 0.0 毫秒、Finish 0.0 次 0.0 毫秒）；段从提交到完成平均 3.3 毫秒；回放分三段：开段 0.1 / 回放 5.1 / 收尾 0.5 毫秒、等已完成 2.0 次、没真等 0.0 次；GPU 忙 5.4 毫秒；通道 41.0 个、交上屏 1.2 毫秒
+[s2a] nvk present: 分时（命令段，每帧）：主段 1.0、前置传输段 0.0、中途交段 按笔数 1.3 / 超长通道 0.0 / 遮挡复位 0.0、旁路段 0.00、补点亮 0.00；后端 开段 3.3 次共 0.23 毫秒（新建命令池 0.00 个、取池加重置 0.16 毫秒）、交段 2.3 次共 1.40 毫秒；时间戳查询池 新建 0.00 / 复用 2.30 个
+[s2a] nvk present: 分时（异步回放估算，每帧）：回放 5.7 毫秒、同线程两次提交之间游戏自己 27.6 毫秒；回放挪出游戏线程后可省：1 档（每次提交前跑空）5.7、2 档上限 5.7 毫秒；等的是最近一次提交的栅栏 2.0 次（异步后要整条跑空）
+[s2a] nvk present: 分时（上屏线程 CPU，每帧）：两次上屏之间墙钟 33.3 毫秒、本线程 CPU 5.6 毫秒（占 17%）；同线程样本 151、跨线程样本 0（不计）
+[s2a] nvk present: 三条时间线（每帧）：墙钟 33.3 毫秒；游戏线程 CPU 5.6（提交回放 CPU 4.8 / 墙钟 5.7，等 GPU 墙钟 0.0 / CPU 0.0，其余 CPU 0.8）、不在 CPU 上 27.7（其中等 GPU 0.0）；GPU 段内 0.0、段间空着 0.0（0.0 段，无时间戳读数（需开启 debug.s2a.nvk_diag 的 GPUTIME 位））；提交与上屏同线程 151 / 不同 0
+[s2a] nvk present: 分时（绘制各步，每帧毫秒）：取程序 0.4、顶点流与索引 0.7、取贴图视图 0.5、开通道与取管线 1.0、动态状态与顶点缓冲 0.1、绑定 0.7、后端绘制 0.8、收尾 0.0；回放按命令分：绘制类 0.0、其余 0.0
+[s2a] nvk present: 分时（其余命令里最费时的）：（开关 nvk_exec_tm 关着）；派发 0.0 次共 0.0 毫秒（取程序 0.0、取资源 0.0、间接携程 0.0、收通道 0.0、取管线与绑定与交后端 0.0；每次扫 0.0 项）、换目标 48.0 次（其中收通道共 0.0 毫秒）、收通道 41.0 次
+[s2a] nvk present: 分时（绘制各步，每帧毫秒）：取程序 0.4、顶点流与索引 0.7、取贴图视图 0.5、开通道与取管线 1.0、动态状态与顶点缓冲 0.1、绑定 0.7、后端绘制 0.8、收尾 0.0；回放按命令分：绘制类 0.0、其余 0.0
+[s2a] nvk present: 分时（交段）：显卡空着时提早交 0.0 段/帧（nvk_split_idle）、通道中间交 0.0 段/帧（nvk_split_pass，因反馈快照没交 0.0 次）；显卡空等（CPU 侧估计）每帧：等游戏 24.6、等回放 3.1、交后端 0.8 毫秒
+[s2a] nvk present: 分时（计时抽样）：每 32 帧（最长隔 1 秒）完整计 1 帧，本窗口计了 5 帧；绘制各步、开通道细分、贴图解析的等锁与持锁按计时的帧数求每帧毫秒（nvk_tm_full=1 每帧都计）
+[s2a] nvk present: 分时（开通道与取管线细分，每帧毫秒）：开通道 0.67、取管线 0.29（其中后端取与设 0.17）；全部通道开始：取附件视图 0.08、屏障 0.01、后端开通道 0.26、记写过 0.03
+[s2a] nvk present: 分时（贴图解析，每帧）：等锁 0.01 毫秒、持锁 0.10 毫秒、没见过的序号 1.2 个、新建视图 0.0 个、内容检查按纪元跳过 103 次；影子附件 0.00 毫秒；新贴图：后端建 0.01 毫秒、扫存储 0.00 毫秒、上传 0.0 张 0.00 毫秒、填零 0.0 张 0.00 毫秒、改由通道清零 0.0 张；内容检查：纪元没命中 19 次、逐页比对 0 页；按脏页日志核对 19 次（读事件 0 条）、日志不可用退回逐页 0.00 次
+[s2a] nvk present: 分时（通道，每帧）：41.0 个，共 19.0 百万像素；颜色附件载入 34.0 个；挂深度模板的 0.0 个，其中整个通道没用到它的 0.0 个；只有 0–1 笔绘制的 31.6 个（挂深度模板 0.0 / 不挂 31.6，共 5.0 百万像素；一笔都没画的 2.0 个）；同目标续接 2.5 次、挂起清除 7.0 条、缩小区域 0.0 个（共 0.0 百万像素）、影子附件 0.0 个（影子图新建 0.0、其中换格式或尺寸重建 0.0、复用 0.0）；开着的通道被结束的原因：换目标 36.5、通道中途的整屏清除 0.0、同一提交里第二次同步 0.0、超长通道中途先交 0.0、着色器写之后的游戏屏障 0.0
+[s2a] nvk tex-clear-fold: window attempts=0 parked=0 whole_hit=0 rejected=0 fallback=0 saved_clear=0 saved_full_barrier=0 saved_pass=0 disabled=0 shape=0 storage=0 view_policy=0 format_value=0 view_failed=0 park_order=0 park_ref=0 alias=0 capacity=0 clear_boundary=0 read=0 buffer=0 transfer=0 boundary=0 list_end=0 subrect_RenderArea=0 subrect_expanded=0 subrect_fallback=0 pass_mode=0 target=0 open_pass_cuts=0 read_pass_cuts=0 barrier=0 delayed=0 delayed_hit=0 delayed_fallback=0 crossed_passes=0
+[s2a] nvk present: 分时（绑定，每帧）：整组没重建直接沿用 150 个、整组重建后没发的阶段 11 个、段内切片表命中 53 块；可沿用却没用成：命令变 0、段变 0、全局写代号变 0、贴图登记代号变 6、程序变 6、base_instance 变 0、换过管线 1、逐项校验不过 0
+[s2a] nvk present: 分时（绑定重建，每帧）：重建 0 次共 0.00 毫秒（交后端 0.00；暂存与构造 0.00，其中驱动段 0.00、常量缓冲与支持块 0.00、其它 0.00；暂存里申请 0.00、拷贝 0.00）；常量缓冲暂存 235 次共 1567 KB（去重后真落暂存 783 KB；其中程序自带常量段 162 次；交后端异步填 94 次、改内存前等填完 0 次（代拷 0 笔共 0 KB、撞上录制线程正在拷 0 次）；有还没落地的 GPU 写、直接绑镜像 0 次）、段内切片表命中 53 块；改 / 拷游戏内存的命令改在 GPU 上做 0 次
+[s2a] nvk present: 分时（上屏间隔分布）：不到 29 毫秒 2%、29–37.5 毫秒 95%、37.5–46 毫秒 3%、46–54 毫秒 0%、更长 0%
+[s2a] nvk present: 分时（帧间隔）：p50 33.0 毫秒、p99 38.0 毫秒、最长 40.0 毫秒、超过 33 毫秒 74 帧（占 49%）
+[s2a] nvk present: 分时（上传，每帧）：贴图整张上传 0.2 次共 2 KB；池镜像同步 17 KB（其中直接写 17 KB）；缓冲解析：快路 288 次、逐页慢路 4 次（共查 4 页）、不受写跟踪 0 次（其中本次提交已同步免传 0 次）；脏页日志：事件 1 条、求交看位图 292 字、重建 0.00 次；解析分段：取镜像与快检 0.0、锁等待 0.0、慢路尾 0.0 毫秒（292 段/帧）；落地 0 次共 0 KB、新建镜像 0 次
+[s2a] nvk present: afbc_rt created_no_storage=0 upgraded_storage=0 upgraded_view_fmt=0 premarked_storage=0
+[s2a] nvk tex-byte-equal: 窗口合计 byte_equal_skipped=0 byte_changed=0 skipped_bytes=0
+[s2a] nvk present: 缺省生效（本窗口）：clear-only 通道裁附件 0 个；计算写边界只回写前缀 0 次、少回写 0 KB
+[s2a] nvk present: 分时（回写，每帧）：Finish 没等的提交 0.0 次；做完要写回的提交 1.0 次；事件 5.0、计数器报告 7.0（类型位图 0x10001）、遮挡事件 0.0、显卡写缓冲 0.0；这一窗口新建贴图的宽高 13 种；本可放行、因回写改成真等的同步：所等区间带时间戳 0.0、带事件或别的计数器或遮挡 0.0、带显卡写缓冲 0.0、只有之后的提交带回写 0.0
+[s2a] nvk present: 分时（写跟踪）：每帧缺页 1 次、宿主写前解保护 0 页、改保护 2 次共 128 页 0.1 毫秒
+[s2a] nvk present: 分时（取范围索引，每帧）：索引答 24 次（平均每次访问 15.9 个节点）、退回线性扫 0 次；池 1302 个（占用槽 1302）、本窗口登记 0.0 次
+[s2a] nvk present: 分时（线程内备忘，每帧）：池查找 备忘命中 705 次 / 共 705 次
+[s2a] nvk present: 分时（目标帧率）：第 1/1 段 131554.601–131559.629 秒（5.03 秒）：游戏申请交换间隔 2（目标 30.0 帧/秒、帧间隔 33.3 毫秒）；上屏 151 帧、实际 30.0 帧/秒、达标 100%；超过目标间隔 1.5 倍 0 帧、超过 100 毫秒 0 帧
+00:00:31.592 |I| ServiceFs CommitLocked: 存档提交 #4：/[redacted]/[redacted]/org.s2arm.android.w2/files/user/0/saves/0100F2C0115B6000/ryujinx-android/bis/user/save/0000000000000001 克隆 + 原子交换 102.2 ms
+[s2a] nvk present: 分时（实际上屏）：帧率= 间隔中位= 间隔P99= 间隔最大= 间隔>100ms=；原因=开关未启用 样本=0 待回收=0 迟到=0 丢失=0 异常=0
+[s2a] nvk present: 反馈快照池（每帧，近 151 帧）：新建 0.00 张、池命中 0.00 张、淘汰 0.00 张；池里现有 23 张 47 MB（上限 256 MB）
+[s2a] nvk present: 反馈快照（每帧，近 151 帧，按份）：借用上一份 同通道 0.0 / 跨通道 0.0；重拍原因 本段首拍 0.0 / 游戏屏障 0.0 / 计算写存储图像 0.0 / 源图被写 0.0；重拍绘制 0.0 笔
+[s2a] nvk present: 通道依赖只挡片元（每帧）：开通道前补顶点屏障 1.00 道、通道里重开补 0.00 道、该补却拆不开 0 次（累计）
+[s2a] nvk gpu: EASU 上屏 pass GPU 时间（近 300 帧平均，mode=1(5tap-fp16-cas) opt=1）：1.694 毫秒（只含该 pass，不含取图等待与缓存刷新）
+[s2a] [longframe] frame 904 (131560.02 s) whole frame 50.3 ms, submit+present 22.6 ms, GPU 6.3 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 3 re-uploads, 1.8 MB / 3.2 ms; submit wall 21.7 ms cpu 19.9 ms; stages -
+[s2a] 【红】nvk unimpl: 未接：tex decl_type_mismatch（首次，位置 0x0）
+[s2a] nvk tex: 贴图类型不符：着色器声明目标 1，贴图是 2（8x8x8，贴图号 23911；fs 贴图槽 1、着色器键 6592c993950eea24）：按 iOS / Ryujinx 绑声明类型的零贴图
+00:00:33.024 |I| ServicePrepo ProcessPlayReport: PlayReport Normal in room option_data : 359 bytes (not parsed: no subscriber)
+[s2a] [nvn] present thread time-constraint policy (period 33.333 ms, computation 22.397 ms) set; kernel now holds period 0.000 / computation 0.000 / constraint 0.000 ms (read back failed)
+[s2a] [s2a-gpu-turbo] 帧间隔 5.0 s：≤17:1 ≤25:0 ≤34:114 ≤42:34 ≤51:1 ≤67:0 ≤100:0 >100:0 | p50 ≤34 p99 ≤42 ms | 慢帧 35 | 进程 CPU 4731 ms 监控线程 4 ms | GPU 锁频=暂缓
+[s2a-capacity] child tid=15765 inherited role=0 mask=7 widened=0,1,2,3,4,5,6,7 errno=0
+[s2a] source setshaders: slot=0 stage=5 key=634a2f4520f54baa keyok=1 addr=0x1031bc0000 ncode=12800 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=10059 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9461eb067ef863f3 keyok=1 addr=0x1031bc3200 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2921 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] 短睡轮询退避：每次最多睡 250 µs（S2A_SLEEP_BACKOFF 改）
+[s2a] 短睡退避的睡：可合并定时器（余量 = 时长一半，S2A_SLEEP_LEEWAY=0 关）
+[s2a] [nvn] texture ser=12897 1024x1024x1 format 0x46 flags 0x4: pages written after its first use, uploaded from guest memory (1024 so far)
+[s2a] source setshaders: slot=0 stage=5 key=92091fec01e08d8f keyok=1 addr=0x104ad05000 ncode=7680 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=5803 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=92091fec01e08d8f keyok=1 addr=0x1041c1f000 ncode=7680 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=5803 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] [nvn] program snapshot table: 4096 serials (about 2400 KB at 600 B/serial, grows with ProgramSetShaders calls, never evicted)
+[s2a] source setshaders: slot=0 stage=5 key=fb58c72cbfb705b3 keyok=1 addr=0x105011b000 ncode=7936 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6154 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e5b5dddcb107c18c keyok=1 addr=0x105011cf00 ncode=4096 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2715 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] nvk present: 分时：5.0 秒上屏 151 帧（每秒 30.0）；每帧：绘制 72 笔、队列提交 1.7 次共 3.0 毫秒（其中交后端 0.4）、等围栏 2.0 次共 0.0 毫秒（其中等同步 2.0 次 0.0 毫秒、Finish 0.0 次 0.0 毫秒）；段从提交到完成平均 3.7 毫秒；回放分三段：开段 0.1 / 回放 2.5 / 收尾 0.5 毫秒、等已完成 2.0 次、没真等 0.0 次；GPU 忙 4.3 毫秒；通道 13.2 个、交上屏 1.1 毫秒
+[s2a] nvk present: 分时（命令段，每帧）：主段 1.0、前置传输段 0.1、中途交段 按笔数 0.7 / 超长通道 0.0 / 遮挡复位 0.0、旁路段 0.00、补点亮 0.00；后端 开段 2.7 次共 0.15 毫秒（新建命令池 0.00 个、取池加重置 0.10 毫秒）、交段 1.7 次共 0.86 毫秒；时间戳查询池 新建 0.00 / 复用 1.66 个
+[s2a] nvk present: 分时（异步回放估算，每帧）：回放 3.0 毫秒、同线程两次提交之间游戏自己 30.3 毫秒；回放挪出游戏线程后可省：1 档（每次提交前跑空）3.0、2 档上限 3.0 毫秒；等的是最近一次提交的栅栏 2.0 次（异步后要整条跑空）
+[s2a] nvk shader: 程序累计：出包预编（库已打开）命中 8447 / 没有 0 / 坏 0 / 不可用 0（删 64 位能力声明 0）、离线库 0、跨局缓存 35、现场编 0、失败 0，VS 深度重映射 0、结果合并 前台 3 / 预热 0（读头 8367、没有可合并的常驻程序 10、没有缓存文件 8354、缓存文件坏 0；常驻比对键 10 个）、事实复用 命中 1、句柄坐标 照库种 0 / 报缺学 0、库键不同 整组 1039 / 单阶段 1453、库件备忘 命中 7315 / 记满未记 0（64939 KB）、库件准备复用 132
+[s2a] nvk present: 分时（上屏线程 CPU，每帧）：两次上屏之间墙钟 33.3 毫秒、本线程 CPU 3.3 毫秒（占 10%）；同线程样本 151、跨线程样本 0（不计）
+[s2a] nvk present: 三条时间线（每帧）：墙钟 33.3 毫秒；游戏线程 CPU 3.3（提交回放 CPU 2.5 / 墙钟 3.0，等 GPU 墙钟 0.0 / CPU 0.0，其余 CPU 0.8）、不在 CPU 上 30.0（其中等 GPU 0.0）；GPU 段内 0.0、段间空着 0.0（0.0 段，无时间戳读数（需开启 debug.s2a.nvk_diag 的 GPUTIME 位））；提交与上屏同线程 151 / 不同 0
+[s2a] nvk present: 分时（绘制各步，每帧毫秒）：取程序 0.2、顶点流与索引 0.3、取贴图视图 0.3、开通道与取管线 0.4、动态状态与顶点缓冲 0.0、绑定 0.3、后端绘制 0.4、收尾 0.0；回放按命令分：绘制类 0.0、其余 0.0
+[s2a] nvk present: 分时（其余命令里最费时的）：（开关 nvk_exec_tm 关着）；派发 0.0 次共 0.0 毫秒（取程序 0.0、取资源 0.0、间接携程 0.0、收通道 0.0、取管线与绑定与交后端 0.0；每次扫 0.0 项）、换目标 18.4 次（其中收通道共 0.0 毫秒）、收通道 13.2 次
+[s2a] nvk present: 分时（绘制各步，每帧毫秒）：取程序 0.2、顶点流与索引 0.3、取贴图视图 0.3、开通道与取管线 0.4、动态状态与顶点缓冲 0.0、绑定 0.3、后端绘制 0.4、收尾 0.0；回放按命令分：绘制类 0.0、其余 0.0
+[s2a] nvk present: 分时（交段）：显卡空着时提早交 0.0 段/帧（nvk_split_idle）、通道中间交 0.0 段/帧（nvk_split_pass，因反馈快照没交 0.0 次）；显卡空等（CPU 侧估计）每帧：等游戏 26.5、等回放 1.9、交后端 0.6 毫秒
+[s2a] nvk present: 分时（计时抽样）：每 32 帧（最长隔 1 秒）完整计 1 帧，本窗口计了 5 帧；绘制各步、开通道细分、贴图解析的等锁与持锁按计时的帧数求每帧毫秒（nvk_tm_full=1 每帧都计）
+[s2a] nvk present: 分时（开通道与取管线细分，每帧毫秒）：开通道 0.31、取管线 0.13（其中后端取与设 0.08）；全部通道开始：取附件视图 0.02、屏障 0.01、后端开通道 0.11、记写过 0.01
+[s2a] nvk present: 分时（贴图解析，每帧）：等锁 0.00 毫秒、持锁 0.10 毫秒、没见过的序号 0.5 个、新建视图 0.2 个、内容检查按纪元跳过 47 次；影子附件 0.00 毫秒；新贴图：后端建 0.03 毫秒、扫存储 0.00 毫秒、上传 0.0 张 0.00 毫秒、填零 0.0 张 0.00 毫秒、改由通道清零 0.1 张；内容检查：纪元没命中 18 次、逐页比对 0 页；按脏页日志核对 18 次（读事件 0 条）、日志不可用退回逐页 0.00 次；上传时加保护没落地 1 次（窗口合计，下一次重传）
+[s2a] nvk present: 分时（通道，每帧）：13.2 个，共 8.8 百万像素；颜色附件载入 10.5 个；挂深度模板的 0.0 个，其中整个通道没用到它的 0.0 个；只有 0–1 笔绘制的 9.7 个（挂深度模板 0.0 / 不挂 9.7，共 3.0 百万像素；一笔都没画的 0.1 个）；同目标续接 3.0 次、挂起清除 2.7 条、缩小区域 0.0 个（共 0.0 百万像素）、影子附件 0.0 个（影子图新建 0.0、其中换格式或尺寸重建 0.0、复用 0.0）；开着的通道被结束的原因：换目标 11.1、通道中途的整屏清除 0.0、同一提交里第二次同步 0.0、超长通道中途先交 0.0、着色器写之后的游戏屏障 0.0
+[s2a] nvk tex-clear-fold: window attempts=0 parked=0 whole_hit=0 rejected=0 fallback=0 saved_clear=0 saved_full_barrier=0 saved_pass=0 disabled=0 shape=0 storage=0 view_policy=0 format_value=0 view_failed=0 park_order=0 park_ref=0 alias=0 capacity=0 clear_boundary=0 read=0 buffer=0 transfer=0 boundary=0 list_end=0 subrect_RenderArea=0 subrect_expanded=0 subrect_fallback=0 pass_mode=0 target=0 open_pass_cuts=0 read_pass_cuts=0 barrier=0 delayed=0 delayed_hit=0 delayed_fallback=0 crossed_passes=0
+[s2a] nvk present: 分时（绑定，每帧）：整组没重建直接沿用 110 个、整组重建后没发的阶段 5 个、段内切片表命中 20 块；可沿用却没用成：命令变 0、段变 0、全局写代号变 0、贴图登记代号变 3、程序变 2、base_instance 变 0、换过管线 3、逐项校验不过 0
+[s2a] nvk present: 分时（绑定重建，每帧）：重建 0 次共 0.00 毫秒（交后端 0.00；暂存与构造 0.00，其中驱动段 0.00、常量缓冲与支持块 0.00、其它 0.00；暂存里申请 0.00、拷贝 0.00）；常量缓冲暂存 132 次共 617 KB（去重后真落暂存 347 KB；其中程序自带常量段 79 次；交后端异步填 55 次、改内存前等填完 0 次（代拷 0 笔共 0 KB、撞上录制线程正在拷 0 次）；有还没落地的 GPU 写、直接绑镜像 0 次）、段内切片表命中 20 块；改 / 拷游戏内存的命令改在 GPU 上做 0 次
+[s2a] nvk present: 分时（上屏间隔分布）：不到 29 毫秒 6%、29–37.5 毫秒 89%、37.5–46 毫秒 4%、46–54 毫秒 1%、更长 1%
+[s2a] nvk present: 分时（帧间隔）：p50 33.0 毫秒、p99 49.0 毫秒、最长 54.0 毫秒、超过 33 毫秒 76 帧（占 50%）
+[s2a] nvk present: 分时（上传，每帧）：贴图整张上传 0.2 次共 74 KB；池镜像同步 7 KB（其中直接写 7 KB）；缓冲解析：快路 150 次、逐页慢路 2 次（共查 2 页）、不受写跟踪 0 次（其中本次提交已同步免传 0 次）；脏页日志：事件 1 条、求交看位图 152 字、重建 0.00 次；线性贴图按脏行传 0.1 次共 19 行；解析分段：取镜像与快检 0.0、锁等待 0.0、慢路尾 0.0 毫秒（152 段/帧）；落地 0 次共 0 KB、新建镜像 0 次
+[s2a] nvk present: afbc_rt created_no_storage=0 upgraded_storage=0 upgraded_view_fmt=0 premarked_storage=0
+[s2a] nvk tex-byte-equal: 窗口合计 byte_equal_skipped=0 byte_changed=0 skipped_bytes=0
+[s2a] nvk present: 缺省生效（本窗口）：clear-only 通道裁附件 0 个；计算写边界只回写前缀 0 次、少回写 0 KB
+[s2a] nvk present: 分时（回写，每帧）：Finish 没等的提交 0.0 次；做完要写回的提交 1.0 次；事件 5.0、计数器报告 5.1（类型位图 0x10001）、遮挡事件 0.0、显卡写缓冲 0.0；这一窗口新建贴图的宽高 22 种；本可放行、因回写改成真等的同步：所等区间带时间戳 0.0、带事件或别的计数器或遮挡 0.0、带显卡写缓冲 0.0、只有之后的提交带回写 0.0
+[s2a] nvk present: 分时（写跟踪）：每帧缺页 11 次、宿主写前解保护 63 页、改保护 18 次共 1478 页 0.7 毫秒
+[s2a] nvk present: 分时（取范围索引，每帧）：索引答 21 次（平均每次访问 14.7 个节点）、退回线性扫 0 次；池 1823 个（占用槽 1823）、本窗口登记 5.2 次
+[s2a] nvk present: 分时（线程内备忘，每帧）：池查找 备忘命中 345 次 / 共 347 次
+[s2a] nvk present: 分时（目标帧率）：第 1/1 段 131559.629–131564.661 秒（5.03 秒）：游戏申请交换间隔 2（目标 30.0 帧/秒、帧间隔 33.3 毫秒）；上屏 151 帧、实际 30.0 帧/秒、达标 100%；超过目标间隔 1.5 倍 1 帧、超过 100 毫秒 0 帧
+[s2a] [longframe] frame 1037 (131564.43 s) whole frame 54.5 ms, submit+present 2.0 ms, GPU 2.9 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; submit wall 1.6 ms cpu 1.5 ms; stages -
+[s2a] source setshaders: slot=0 stage=5 key=9461eb067ef863f3 keyok=1 addr=0x104058f000 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2921 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=e80200e454b1bdbc keyok=1 addr=0x1040590100 ncode=4096 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2751 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=fb58c72cbfb705b3 keyok=1 addr=0x1040591100 ncode=7936 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6154 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9b4859ce349375eb keyok=1 addr=0x1040593000 ncode=16640 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=12993 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] nvk present: 分时（实际上屏）：帧率= 间隔中位= 间隔P99= 间隔最大= 间隔>100ms=；原因=开关未启用 样本=0 待回收=0 迟到=0 丢失=0 异常=0
+[s2a] nvk present: 反馈快照池（每帧，近 151 帧）：新建 0.00 张、池命中 0.00 张、淘汰 0.00 张；池里现有 23 张 47 MB（上限 256 MB）
+[s2a] nvk present: 反馈快照（每帧，近 151 帧，按份）：借用上一份 同通道 0.0 / 跨通道 0.0；重拍原因 本段首拍 0.0 / 游戏屏障 0.0 / 计算写存储图像 0.0 / 源图被写 0.0；重拍绘制 0.0 笔
+[s2a] nvk present: 通道依赖只挡片元（每帧）：开通道前补顶点屏障 1.01 道、通道里重开补 0.00 道、该补却拆不开 0 次（累计）
+[s2a] source setshaders: slot=0 stage=5 key=3c0ee15367e8cc04 keyok=1 addr=0x105c8b6000 ncode=13056 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=9809 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=59b70e67af69c31d keyok=1 addr=0x103ed6a000 ncode=8192 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6286 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=c95275f65a211c2c keyok=1 addr=0x105ce0c000 ncode=4096 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2696 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] [nvn] texture ser=16238 256x256x1 format 0x49 flags 0x4: pages written after its first use, uploaded from guest memory (2048 so far)
+[s2a] source setshaders: slot=0 stage=5 key=634a2f4520f54baa keyok=1 addr=0x104cfcf000 ncode=12800 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=10059 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=33ace4f161483344 keyok=1 addr=0x104d1c7000 ncode=8704 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6531 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=634a2f4520f54baa keyok=1 addr=0x1050470000 ncode=12800 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=10059 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=9461eb067ef863f3 keyok=1 addr=0x1050473200 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2921 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] [nvn] present thread time-constraint policy (period 33.333 ms, computation 11.599 ms) set; kernel now holds period 0.000 / computation 0.000 / constraint 0.000 ms (read back failed)
+[s2a] source setshaders: slot=0 stage=5 key=ddef17433bb51dd8 keyok=1 addr=0x1050a2e000 ncode=4352 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=2913 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=11a05dc38433c294 keyok=1 addr=0x1050b14000 ncode=10496 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=8219 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=f26c18efe7f7368e keyok=1 addr=0x1050d9c000 ncode=8448 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=6411 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=c19ed897eee1f963 keyok=1 addr=0x1050d9e100 ncode=5120 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3628 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=c2a61d7b7001dd91 keyok=1 addr=0x1050d9f500 ncode=5376 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3710 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
+[s2a] source setshaders: slot=0 stage=5 key=c19ed897eee1f963 keyok=1 addr=0x1050d9e100 ncode=5120 mapped=1 hmagic=0x12345679 cmagic=0x98761234 ins_zero=1 ins=0000000000000000 0000000000000000 0000000000000000 0000000000000000 scan={nz=3628 first_nz=0x100 hdr=12345679 00000000 00000000 00000000}
