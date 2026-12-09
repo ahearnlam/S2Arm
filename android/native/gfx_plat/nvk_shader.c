@@ -3253,7 +3253,19 @@ static int resolve_candidate(const struct rp_shader_req *q, const struct rp_prog
     for (int st = 0, i = 0; st < nst; st++) {
         if (!(stages & (1u << st))) continue;
         memcpy(id.keys[i], stage_key((unsigned)st), 8);
-        if (s2a_source_identity(id.keys[i], id.source_sha[i], &id.source_code_bytes[i], &id.source_control_bytes[i])) { nvn_unimpl("shader", "source_snapshot_missing", NULL); return -1; }
+        if (s2a_source_identity(id.keys[i], id.source_sha[i], &id.source_code_bytes[i], &id.source_control_bytes[i])) {
+            nvn_unimpl("shader", "source_snapshot_missing", NULL);
+            {   // 缺源点名（#1622 族）：前 16 次逐条、之后每 4096 次一条。键是该阶段着色器的短键，用来认出是哪份程序存不进去
+                static _Atomic uint64_t n_missing;
+                uint64_t km = atomic_fetch_add_explicit(&n_missing, 1, memory_order_relaxed);
+                if (km < 16 || (km & 4095) == 0) {
+                    char kh[17]; for (int kb = 0; kb < 8; kb++) snprintf(kh + 2 * kb, 3, "%02x", id.keys[i][kb]);
+                    char m[96]; snprintf(m, sizeof m, "缺源：阶段 %d 键 %s（这一笔整笔跳过）", st, kh);
+                    nvn_plat_log(NVN_PLAT_LOG_INFO, "shader", m);
+                }
+            }
+            return -1;
+        }
         id.source_present |= (uint8_t)(1u << i++);
     }
     memcpy(id.ubo_use, f->ubo_use, sizeof id.ubo_use);
