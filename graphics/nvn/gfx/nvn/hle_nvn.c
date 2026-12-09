@@ -2819,7 +2819,12 @@ NVN(nvnCommandBufferCopyTextureToTexture, void, NVNcommandBuffer *c, const NVNte
     const NVNtexture *d, const NVNtextureView *dv, const NVNcopyRegion *dr, int flags) {
     NVNcopyRegion sr2 = *sr, dr2 = *dr;
     { const tex_t *dl = CTX(d), *sl = CTX(s);
-      if (wq_copy_on() && dl && dr2.width == 1920 && dl->d.width == 2346) { dr2.width = 2346; static _Atomic unsigned kc; if (atomic_fetch_add(&kc, 1) < 10) LOG("宽改 拷贝目标 1920 -> 2346（dst %ux%u）", dl->d.width, dl->d.height); }
+      if (wq_copy_on()) {
+          int ch = 0;
+          if (dl && dr2.width == 1920 && dl->d.width == 2346) { dr2.width = 2346; ch = 1; }
+          if (sl && sr2.width == 1920 && sl->d.width == 2346) { sr2.width = 2346; ch = 1; }
+          if (ch) { static _Atomic unsigned kc; if (atomic_fetch_add(&kc, 1) < 10) LOG("宽改 拷贝矩形 1920 -> 2346（dst %ux%u src %ux%u）", dl ? dl->d.width : 0, dl ? dl->d.height : 0, sl ? sl->d.width : 0, sl ? sl->d.height : 0); }
+      }
       if (wq_log_on()) { static _Atomic unsigned kl; if (atomic_fetch_add(&kl, 1) < 60) { char gb[64]; dbg_guest_pc(gb, sizeof gb);
           LOG("拷贝 t2t dst#%llu %ux%u dr %d,%d %dx%d <- src#%llu %ux%u sr %d,%d %dx%d 客体=%s",
               (unsigned long long)(dl ? dl->serial : 0), dl ? dl->d.width : 0, dl ? dl->d.height : 0, dr2.xoffset, dr2.yoffset, dr2.width, dr2.height,
