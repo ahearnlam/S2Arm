@@ -279,6 +279,11 @@ static int run_common(const struct s2a_android_runtime_request *r,
             setenv("S2A_SCREEN_W", sw, 1);
             fprintf(stderr, "[s2a] 调试：屏幕宽按 %s\n", sw);
         }
+        char dv[PROP_VALUE_MAX] = {0};
+        if (__system_property_get("debug.s2a.dims", dv) > 0 && dv[0] == '1' && !getenv("DM_NVN_DIMS")) {
+            setenv("DM_NVN_DIMS", "1", 1);
+            fprintf(stderr, "[s2a] 调试：记录贴图/窗口尺寸的设定点（DM_NVN_DIMS=1）\n");
+        }
     }
     s2a_caps_apply(r->services.game_data_dir);
     s2a_game_defaults_apply(r->module_dir, r->services.game_data_dir);   // 逐款缺省：清单之后、未设才写（模块目录 = main.npdm / 随行表所在；清单目录判杠杆）
