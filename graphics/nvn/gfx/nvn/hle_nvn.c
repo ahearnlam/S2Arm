@@ -583,6 +583,8 @@ NVN(nvnSamplerPoolGetSize, int, const NVNsamplerPool *sp) { return ((const dpool
 // ---------- Textures ----------
 #define TB(b) ((tex_builder_t *)(b))
 static int dims_probe_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_DIMS") != NULL; return v; }   // 调试（debug.s2a.dims）：记录尺寸设定点
+extern uint64_t g_s2a_dbg_guest_lr;
+static void dbg_guest_pc(char *out, size_t n) { uint64_t g = g_s2a_dbg_guest_lr; module_t *m = module_of((void *)g); snprintf(out, n, "%s+%#llx", m ? m->name : "?", m ? (unsigned long long)(g - (uint64_t)m->base) : (unsigned long long)g); }
 NVN(nvnTextureBuilderSetDefaults, void, NVNtextureBuilder *b) {
     NVNdevice *dev = TB(b)->dev; memset(b, 0, sizeof(tex_builder_t)); TB(b)->dev = dev;
     TB(b)->d.target = NVN_TEXTURE_TARGET_2D; TB(b)->d.levels = 1;
@@ -592,14 +594,14 @@ NVN(nvnTextureBuilderSetFlags, void, NVNtextureBuilder *b, int f) { TB(b)->d.fla
 NVN(nvnTextureBuilderSetTarget, void, NVNtextureBuilder *b, NVNtextureTarget t) { TB(b)->d.target = t; }
 NVN(nvnTextureBuilderSetWidth, void, NVNtextureBuilder *b, int v) {
     if (dims_probe_on()) { static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) < 300) {
-        uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra);
-        LOG("贴图尺寸 W=%d 调用点=%s+%#llx", v, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra); } }
+        uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra); char gb[64]; dbg_guest_pc(gb, sizeof gb);
+        LOG("贴图尺寸 W=%d 客体=%s 桩=%s+%#llx", v, gb, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra); } }
     TB(b)->d.width = v;
 }
 NVN(nvnTextureBuilderSetHeight, void, NVNtextureBuilder *b, int v) {
     if (dims_probe_on()) { static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) < 300) {
-        uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra);
-        LOG("贴图尺寸 H=%d 调用点=%s+%#llx", v, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra); } }
+        uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra); char gb[64]; dbg_guest_pc(gb, sizeof gb);
+        LOG("贴图尺寸 H=%d 客体=%s 桩=%s+%#llx", v, gb, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra); } }
     TB(b)->d.height = v;
 }
 NVN(nvnTextureBuilderSetDepth, void, NVNtextureBuilder *b, int v) { TB(b)->d.depth = v; }
@@ -3476,8 +3478,8 @@ NVN(nvnWindowBuilderSetTextures, void, NVNwindowBuilder *b, int n, NVNtexture *c
     if (n < 0 || n > 4) { LOG("【红】 WindowBuilderSetTextures count %d", n); n = n < 0 ? 0 : 4; }
     if (dims_probe_on()) {   // 调试：窗口纹理尺寸 + 游戏侧调用点（模块+偏移）
         static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) < 200) {
-            uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra);
-            char b0[300]; int o = snprintf(b0, sizeof b0, "窗口纹理 n=%d 调用点=%s+%#llx", n, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra);
+            uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra); char gb[64]; dbg_guest_pc(gb, sizeof gb);
+            char b0[380]; int o = snprintf(b0, sizeof b0, "窗口纹理 n=%d 客体=%s 桩=%s+%#llx", n, gb, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra);
             for (int i = 0; i < n && i < 4 && t[i] && o > 0 && o < (int)sizeof b0 - 40; i++) {
                 const tex_t *x = CTX(t[i]); o += snprintf(b0 + o, sizeof b0 - o, " #%llu:%ux%u", (unsigned long long)x->serial, x->d.width, x->d.height); }
             LOG("%s", b0);
@@ -5405,8 +5407,8 @@ NVN(nvnSamplerCompare, NVNboolean, const NVNsampler *a, const NVNsampler *b) {
 // Texture builder / texture / view
 NVN(nvnTextureBuilderSetSize2D, void, NVNtextureBuilder *b, int w, int h) {
     if (dims_probe_on()) { static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) < 300) {
-        uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra);
-        LOG("贴图尺寸 2D %dx%d 调用点=%s+%#llx", w, h, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra); } }
+        uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra); char gb[64]; dbg_guest_pc(gb, sizeof gb);
+        LOG("贴图尺寸 2D %dx%d 客体=%s 桩=%s+%#llx", w, h, gb, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra); } }
     TB(b)->d.width = w; TB(b)->d.height = h; TB(b)->d.depth = 1;
 }
 NVN(nvnTextureBuilderSetSize3D, void, NVNtextureBuilder *b, int w, int h, int d) { TB(b)->d.width = w; TB(b)->d.height = h; TB(b)->d.depth = d; }
