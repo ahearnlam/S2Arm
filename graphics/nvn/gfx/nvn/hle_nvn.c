@@ -598,6 +598,11 @@ static int wq_sc_on(void) { return wq_flag("DM_NVN_WQ_SC"); }
 static int wq_ui_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_UI") != NULL; return v; }
 static int wq_ui2_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_UI2") != NULL; return v; }   // 候选B：窗口目标的所有视口横向 ×2346/1920（锚左，1600 视口 -> 1955）
 static int wq_ui3_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_UI3") != NULL; return v; }   // 候选C：窗口目标的 1600 宽视口按画布铺满 2346x1080
+// 候选D：窗口目标里按「宽度区间」或「最后绑定的程序号」精确挑通道，横向 ×2346/1920（属性：debug.s2a.wq_uwmin/uwmax/swmin/swmax/wq_pg）
+static int wq_env_int(const char *n, int dflt) { const char *e = getenv(n); return e && *e ? atoi(e) : dflt; }
+static int wq_uw_in(int w) { int a = wq_env_int("DM_NVN_WQ_UWMIN", -1), b = wq_env_int("DM_NVN_WQ_UWMAX", -1); return a >= 0 && b >= a && w >= a && w <= b; }
+static int wq_sw_in(int w) { int a = wq_env_int("DM_NVN_WQ_SWMIN", -1), b = wq_env_int("DM_NVN_WQ_SWMAX", -1); return a >= 0 && b >= a && w >= a && w <= b; }
+static uint64_t wq_pg(void) { static uint64_t v; static int init; if (!init) { const char *e = getenv("DM_NVN_WQ_PG"); v = e && *e ? (uint64_t)atoll(e) : 0; init = 1; } return v; }
 static _Atomic float g_wq_vp_cur[4]; static _Atomic uint64_t g_wq_prog_cur;   // 逐笔日志用：最近一次视口（变换后）与绑定程序序号
 static void wq_draw_log(void) {
     if (!wq_log_on()) return;
@@ -2590,7 +2595,7 @@ NVN(nvnCommandBufferSetViewports, void, NVNcommandBuffer *c, int first, int n, c
                 LOG("视口原值 %g,%g %gx%g 目标 %dx%d", (double)x, (double)y, (double)ww, (double)hh, tw, th); }
         }
     }
-    if (wq_vp_on() || wq_ui_on() || wq_ui2_on() || wq_ui3_on()) {
+    if (wq_vp_on() || wq_ui_on() || wq_ui2_on() || wq_ui3_on() || wq_pg() || wq_env_int("DM_NVN_WQ_UWMIN", -1) >= 0) {
         float *vv = (float *)v;   // h_nvnCommandBufferSetViewports 直接读调用方数组：先复制再放宽
         static float buf[64]; float *w = vv;
         if (n * 4 <= 64) { memcpy(buf, v, (size_t)n * 16); w = buf; int ch = 0;
@@ -2606,6 +2611,9 @@ NVN(nvnCommandBufferSetViewports, void, NVNcommandBuffer *c, int first, int n, c
                     static _Atomic unsigned ku; if (atomic_fetch_add(&ku, 1) < 8) LOG("宽改A 视口 %g,%g %gx%g 目标%d -> 铺满", (double)w[4 * i], (double)w[4 * i + 1], (double)vw, (double)vh, tw);
                     w[4 * i] = w[4 * i] * (2346.0f / 1600.0f); w[4 * i + 1] = w[4 * i + 1] * (1080.0f / 896.0f);
                     w[4 * i + 2] = vw * (2346.0f / 1600.0f); w[4 * i + 3] = vh * (1080.0f / 896.0f); ch = 1;
+                } else if (tw >= 2340 && (wq_uw_in((int)(vw + 0.5f)) || (wq_pg() && atomic_load(&g_wq_prog_cur) == wq_pg()))) {   // 候选D：按视口宽区间 / 最后绑定程序号精确挑通道，横向 ×2346/1920
+                    static _Atomic unsigned k4; if (atomic_fetch_add(&k4, 1) < 8) LOG("宽改D 视口 %g,%g %gx%g 目标%d 程序#%llu -> 横 %.1f", (double)w[4 * i], (double)w[4 * i + 1], (double)vw, (double)vh, tw, (unsigned long long)atomic_load(&g_wq_prog_cur), (double)(vw * (2346.0f / 1920.0f)));
+                    w[4 * i] = w[4 * i] * (2346.0f / 1920.0f); w[4 * i + 2] = vw * (2346.0f / 1920.0f); ch = 1;
                 } else if (wq_ui2_on() && tw >= 2340) {   // 候选B：窗口目标的任意视口横向 ×2346/1920（1920 -> 2346、1600 -> 1955）
                     static _Atomic unsigned k2; if (atomic_fetch_add(&k2, 1) < 8) LOG("宽改B 视口 %g,%g %gx%g 目标%d -> 横 %.1f", (double)w[4 * i], (double)w[4 * i + 1], (double)vw, (double)vh, tw, (double)(vw * (2346.0f / 1920.0f)));
                     w[4 * i] = w[4 * i] * (2346.0f / 1920.0f); w[4 * i + 2] = vw * (2346.0f / 1920.0f); ch = 1;
@@ -2641,6 +2649,9 @@ NVN(nvnCommandBufferSetScissor, void, NVNcommandBuffer *c, int x, int y, int w, 
         static _Atomic unsigned ku; if (atomic_fetch_add(&ku, 1) < 8) LOG("宽改A 剪裁 %d,%d %dx%d -> 铺满", x, y, w, h);
         x = (int)((float)x * (2346.0f / 1600.0f) + 0.5f); y = (int)((float)y * (1080.0f / 896.0f) + 0.5f);
         w = (int)((float)w * (2346.0f / 1600.0f) + 0.5f); h = (int)((float)h * (1080.0f / 896.0f) + 0.5f);
+    } else if (tw_sc >= 2340 && (wq_sw_in(w) || (wq_pg() && atomic_load(&g_wq_prog_cur) == wq_pg()))) {   // 候选D：按宽度区间 / 程序号精确挑剪裁
+        static _Atomic unsigned k4; if (atomic_fetch_add(&k4, 1) < 8) LOG("宽改D 剪裁 %d,%d %dx%d 程序#%llu -> 横放", x, y, w, h, (unsigned long long)atomic_load(&g_wq_prog_cur));
+        x = (int)((float)x * (2346.0f / 1920.0f) + 0.5f); w = (int)((float)w * (2346.0f / 1920.0f) + 0.5f);
     } else if (wq_ui2_on() && tw_sc >= 2340) {   // 候选B：横向 ×2346/1920
         static _Atomic unsigned k2; if (atomic_fetch_add(&k2, 1) < 8) LOG("宽改B 剪裁 %d,%d %dx%d -> 横放", x, y, w, h);
         x = (int)((float)x * (2346.0f / 1920.0f) + 0.5f); w = (int)((float)w * (2346.0f / 1920.0f) + 0.5f);

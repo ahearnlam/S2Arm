@@ -307,6 +307,14 @@ static int run_common(const struct s2a_android_runtime_request *r,
         {   char qv2[PROP_VALUE_MAX] = {0};
             if (__system_property_get("debug.s2a.wq_ui3", qv2) > 0 && qv2[0] == '1' && !getenv("DM_NVN_WQ_UI3")) setenv("DM_NVN_WQ_UI3", "1", 1);
         }
+        {   static const char *const kn[] = {"uwmin", "uwmax", "swmin", "swmax", "pg"};   // 候选D 的数值属性：原样转成环境变量
+            static const char *const en[] = {"DM_NVN_WQ_UWMIN", "DM_NVN_WQ_UWMAX", "DM_NVN_WQ_SWMIN", "DM_NVN_WQ_SWMAX", "DM_NVN_WQ_PG"};
+            for (unsigned i = 0; i < sizeof kn / sizeof *kn; i++) {
+                char k[64], v[PROP_VALUE_MAX] = {0};
+                snprintf(k, sizeof k, "debug.s2a.wq_%s", kn[i]);
+                if (__system_property_get(k, v) > 0 && v[0] && !getenv(en[i])) setenv(en[i], v, 1);
+            }
+        }
         {   char qv3[PROP_VALUE_MAX] = {0};
             if (__system_property_get("debug.s2a.wq_log", qv3) > 0 && qv3[0] == '1' && !getenv("DM_NVN_WQ_LOG")) setenv("DM_NVN_WQ_LOG", "1", 1);
         }
