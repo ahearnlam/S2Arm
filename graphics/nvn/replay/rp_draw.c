@@ -3711,7 +3711,9 @@ static void dump_chain(uint64_t present_serial, uint64_t frame, uint64_t *fence)
         nvn_gpu_tex g = rp_tex_backend_by_serial(list[i]); if (!g) continue;
         nvn_gpu_tex_info ti; nvn_gpu_tex_info_get(g, &ti);
         int bw = 1, bh = 1, bpb = nvn_fmt_bpb((int)ti.nvn_format, &bw, &bh);
-        if (!bpb || bw != 1 || bh != 1 || !ti.w || !ti.h || ti.samples > 1 || ti.depth > 1) continue;   // 只读回不压缩的二维贴图：读回失败的段会让时间线进失败终态
+        if (!bpb || !ti.w || !ti.h || ti.samples > 1 || ti.depth > 1) continue;   // 只读回二维单采样贴图：读回失败的段会让时间线进失败终态
+        // 压缩贴图只在「点名读」（nvk_dump_s0…s5，层号 9）时读回：后端对原生 BC 报了 READBACK，读到的是原始压缩块字节（自己解码看内容）
+        if ((bw != 1 || bh != 1) && depth[i] != 9) continue;
         uint64_t row = (uint64_t)((ti.w + (uint32_t)bw - 1) / (uint32_t)bw) * (uint64_t)bpb, bytes = row * ((ti.h + (uint32_t)bh - 1) / (uint32_t)bh);
         struct dump_job *j = calloc(1, sizeof *j); nvn_gpu_err err = {0}; nvn_gpu_cmd c = NULL; nvn_gpu_cmd_desc cd = {0, "nvk dump"};
         if (!j || !nvn_gpu_ok(nvn_gpu_buf_create(bytes, NVN_GPU_MEM_SHARED, NULL, &j->buf, &err)) || !nvn_gpu_ok(nvn_gpu_cmd_begin(&cd, &c, &err))) { if (j && j->buf) nvn_gpu_buf_release(j->buf, NULL, NULL); free(j); continue; }
