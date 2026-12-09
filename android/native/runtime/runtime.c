@@ -26,6 +26,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
+#include <unistd.h>
 
 // 强引用：游戏目标必须链接真实共享 core 对象，诊断 s2a_native_stub.c 不能提供这些入口。
 int s2a_window_ok(void);
@@ -37,6 +39,7 @@ void s2a_term_install(void);
 void s2a_det_init(void);
 void load_modules(const char *, const char **, int);
 void load_modules_from_source(const struct s2a_loader_source *, const char **, int);
+uint64_t s2a_main_base(void);   // runtime/src/loader.c：主程序（main）装载基址
 void s2a_caps_apply(const char *);   // runtime/src/caps.c
 void s2a_game_defaults_apply(const char *, const char *);   // runtime/src/gdefaults.c：逐款测过的缺省（11-27）
 const char *s2a_module_dir(void);   // runtime/src/loader.c
@@ -345,6 +348,30 @@ static int run_common(const struct s2a_android_runtime_request *r,
         load_modules_from_source(r->module_source, names, (int)count);
     }
     else load_modules(r->module_dir, names, (int)count);
+    {   // 调试：按 debug.s2a.poke0..15 往主程序写常量（界面画布/分辨率表试验用）："0xOFF=0xHEX"（u32）或 "0xOFF=f32:2346"，逗号分隔
+        static char all[2048]; all[0] = 0;
+        for (int i = 0; i < 16; i++) {
+            char nm[40], v[PROP_VALUE_MAX] = {0};
+            snprintf(nm, sizeof nm, "debug.s2a.poke%d", i);
+            if (__system_property_get(nm, v) > 0 && v[0]) { size_t n = strlen(all); if (n && n + 1 < sizeof all) all[n++] = ','; snprintf(all + n, sizeof all - n, "%s", v); }
+        }
+        uint64_t pb = all[0] ? s2a_main_base() : 0;
+        if (pb) {
+            char *savep = NULL;
+            for (char *tok = strtok_r(all, ",", &savep); tok; tok = strtok_r(NULL, ",", &savep)) {
+                unsigned long long off = 0; char val[64] = {0}; uint32_t w = 0; int ok = 0;
+                if (sscanf(tok, "%llx=%63s", &off, val) != 2) { fprintf(stderr, "[s2a] 调试：poke 看不懂 %s\n", tok); continue; }
+                if (!strncmp(val, "f32:", 4)) { float f = strtof(val + 4, NULL); memcpy(&w, &f, 4); ok = 1; }
+                else if (!strncmp(val, "0x", 2)) { if (sscanf(val + 2, "%x", &w) == 1) ok = 1; }
+                else if (sscanf(val, "%u", &w) == 1) ok = 1;
+                if (!ok) { fprintf(stderr, "[s2a] 调试：poke 值看不懂 %s\n", tok); continue; }
+                void *addr = (void *)(uintptr_t)(pb + off); long pg = (long)addr & ~4095L;
+                if (mprotect((void *)pg, 4096, PROT_READ | PROT_WRITE)) { fprintf(stderr, "[s2a] 【红】调试：poke main+%#llx 页不可写（errno=%d），跳过\n", off, errno); continue; }
+                memcpy(addr, &w, 4);
+                fprintf(stderr, "[s2a] 调试：poke main+%#llx = %#x\n", off, w);
+            }
+        }
+    }
     // 运行模式跟社区宽屏补丁（同苹果 host_main.c）：loader.c 装模块前已按读面补丁表把 S2A_DOCKED 切成 1（runtime/src/cpatch.c s2a_cpatch_docked_follow），
     //   服务层的起局档位同一结论改成主机（C# HostConfiguration.Docked 与宿主表 SetMode 都按请求里的这一项）
     struct s2a_android_services_request services_v1 = r->services;
