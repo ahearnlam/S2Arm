@@ -583,6 +583,8 @@ NVN(nvnSamplerPoolGetSize, int, const NVNsamplerPool *sp) { return ((const dpool
 // ---------- Textures ----------
 #define TB(b) ((tex_builder_t *)(b))
 static int wideq16_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WIDE_Q16") != NULL; return v; }
+static int wq_log_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_LOG") != NULL; return v; }
+static int wq_copy_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_COPY") != NULL; return v; }
 static int wq_flag(const char *env) { static int crop = -1, vp = -1, sc = -1; if (!strcmp(env, "DM_NVN_WQ_CROP")) { if (crop < 0) crop = getenv(env) != NULL; return crop; } if (!strcmp(env, "DM_NVN_WQ_VP")) { if (vp < 0) vp = getenv(env) != NULL; return vp; } if (sc < 0) sc = getenv(env) != NULL; return sc; }
 static int wq_crop_on(void) { return wq_flag("DM_NVN_WQ_CROP"); }
 static int wq_vp_on(void) { return wq_flag("DM_NVN_WQ_VP"); }
@@ -2749,6 +2751,9 @@ NVN(nvnCommandBufferDrawArrays, void, NVNcommandBuffer *c, NVNdrawPrimitive pr, 
 NVN(nvnCommandBufferDrawTexture, void, NVNcommandBuffer *c, NVNtextureHandle h, const NVNdrawTextureRegion *dst, const NVNdrawTextureRegion *src) {
     p_draw_tex d = {.handle = h}; if (dst) memcpy(d.dst, dst, sizeof d.dst); if (src) memcpy(d.src, src, sizeof d.src);
     *REC(c, OP_DRAW_TEX, p_draw_tex) = d;
+    if (wq_log_on()) { static _Atomic unsigned kd; if (atomic_fetch_add(&kd, 1) < 60) { char gb[64]; dbg_guest_pc(gb, sizeof gb);
+        LOG("画贴图 句柄 %#llx 目标 %.1f,%.1f-%.1f,%.1f 源 %.1f,%.1f-%.1f,%.1f 客体=%s", (unsigned long long)h,
+            d.dst[0], d.dst[1], d.dst[2], d.dst[3], d.src[0], d.src[1], d.src[2], d.src[3], gb); } }
 }
 // Indirect: the {count, instances, first, base instance} record at ind is usually written by the GPU earlier in the frame (Hyrule Warriors: Age of Calamity's first battle), so the replay
 // issues a Metal indirect draw from the pool buffer instead of reading it at record or replay time (nvn_mtl.m draw)
@@ -2801,6 +2806,8 @@ NVN(nvnCommandBufferCopyTextureToBuffer, void, NVNcommandBuffer *c, const NVNtex
 // Clear a texture region with the given value (float / signed / unsigned integer; mask = channel write mask)
 NVN(nvnCommandBufferClearTexture, void, NVNcommandBuffer *c, const NVNtexture *t, const NVNtextureView *v, const NVNcopyRegion *r, const float *rgba, int mask) {
     p_clear_tex *o = REC_SNAP(c, OP_CLEAR_TEX, p_clear_tex, 1); o->tex = tex_snap(o, SNAP_OFF(p_clear_tex), 0, t, (uint64_t)__builtin_return_address(0)); copy_view(&o->view, &o->has_view, v); o->r = *r; o->mask = mask; o->value_type = CLEAR_TEX_FLOAT; memcpy(o->c.f, rgba, 16); if (o->tex) nvn_be_pool_gpu_written(o->tex->pool);
+    if (wq_log_on()) { static _Atomic unsigned kc; const tex_t *tl = CTX(t); if (atomic_fetch_add(&kc, 1) < 60) { char gb[64]; dbg_guest_pc(gb, sizeof gb);
+        LOG("清目标 #%llu %ux%u 区域 %d,%d %dx%d 客体=%s", (unsigned long long)(tl ? tl->serial : 0), tl ? tl->d.width : 0, tl ? tl->d.height : 0, r->xoffset, r->yoffset, r->width, r->height, gb); } }
 }
 NVN(nvnCommandBufferClearTexturei, void, NVNcommandBuffer *c, const NVNtexture *t, const NVNtextureView *v, const NVNcopyRegion *r, const int *rgba, int mask) {
     p_clear_tex *o = REC_SNAP(c, OP_CLEAR_TEX, p_clear_tex, 1); o->tex = tex_snap(o, SNAP_OFF(p_clear_tex), 0, t, (uint64_t)__builtin_return_address(0)); copy_view(&o->view, &o->has_view, v); o->r = *r; o->mask = mask; o->value_type = CLEAR_TEX_INT; memcpy(o->c.i, rgba, 16); if (o->tex) nvn_be_pool_gpu_written(o->tex->pool);
@@ -2810,8 +2817,16 @@ NVN(nvnCommandBufferClearTextureui, void, NVNcommandBuffer *c, const NVNtexture 
 }
 NVN(nvnCommandBufferCopyTextureToTexture, void, NVNcommandBuffer *c, const NVNtexture *s, const NVNtextureView *sv, const NVNcopyRegion *sr,
     const NVNtexture *d, const NVNtextureView *dv, const NVNcopyRegion *dr, int flags) {
+    NVNcopyRegion sr2 = *sr, dr2 = *dr;
+    { const tex_t *dl = CTX(d), *sl = CTX(s);
+      if (wq_copy_on() && dl && dr2.width == 1920 && dl->d.width == 2346) { dr2.width = 2346; static _Atomic unsigned kc; if (atomic_fetch_add(&kc, 1) < 10) LOG("宽改 拷贝目标 1920 -> 2346（dst %ux%u）", dl->d.width, dl->d.height); }
+      if (wq_log_on()) { static _Atomic unsigned kl; if (atomic_fetch_add(&kl, 1) < 60) { char gb[64]; dbg_guest_pc(gb, sizeof gb);
+          LOG("拷贝 t2t dst#%llu %ux%u dr %d,%d %dx%d <- src#%llu %ux%u sr %d,%d %dx%d 客体=%s",
+              (unsigned long long)(dl ? dl->serial : 0), dl ? dl->d.width : 0, dl ? dl->d.height : 0, dr2.xoffset, dr2.yoffset, dr2.width, dr2.height,
+              (unsigned long long)(sl ? sl->serial : 0), sl ? sl->d.width : 0, sl ? sl->d.height : 0, sr2.xoffset, sr2.yoffset, sr2.width, sr2.height, gb); } }
+    }
     p_copy_t2t *o = REC_SNAP(c, OP_COPY_T2T, p_copy_t2t, 2); o->src = tex_snap(o, SNAP_OFF(p_copy_t2t), 0, s, (uint64_t)__builtin_return_address(0)); o->dst = tex_snap(o, SNAP_OFF(p_copy_t2t), 1, d, (uint64_t)__builtin_return_address(0));
-    copy_view(&o->sv, &o->has_sv, sv); copy_view(&o->dv, &o->has_dv, dv); o->sr = *sr; o->dr = *dr; o->flags = flags;
+    copy_view(&o->sv, &o->has_sv, sv); copy_view(&o->dv, &o->has_dv, dv); o->sr = sr2; o->dr = dr2; o->flags = flags;
     if (o->dst) nvn_be_pool_gpu_written(o->dst->pool);
 }
 // NVN stores these as 32-bit object fields; setters do not record commands or consume command memory.
