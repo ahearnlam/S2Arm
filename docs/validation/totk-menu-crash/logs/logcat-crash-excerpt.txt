@@ -1,0 +1,25 @@
+# logcat -b crash 摘录（完整原样见 issue #2890 正文与帖子里的两段 tombstone）
+
+## 第一局（pid 13856）
+12-09 20:10:41.853 14383 14383 F DEBUG   : Cmdline: org.s2arm.android.w2:game
+12-09 20:10:41.853 14383 14383 F DEBUG   : pid: 13856, ppid: 2250, tid: 14056, name: nx-128  >>> org.s2arm.android.w2:game <<<
+12-09 20:10:41.853 14383 14383 F DEBUG   : esr: 0000000092000006 (Data Abort Exception 0x24)
+12-09 20:10:41.853 14383 14383 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x00000000000000a0 (read)
+12-09 20:10:41.853 14383 14383 F DEBUG   : Cause: null pointer dereference
+12-09 20:10:41.853 14383 14383 F DEBUG   :     x0  0000000000000000  x1  0000000000000002  x2  0000000000000001
+12-09 20:10:41.853 14383 14383 F DEBUG   :     x21 0000000000000000
+12-09 20:10:41.853 14383 14383 F DEBUG   :     lr  0000006d76ab6d14  pc  0000006d76ab6f20
+12-09 20:10:41.853 14383 14383 F DEBUG   : backtrace:
+12-09 20:10:41.853 14383 14383 F DEBUG   :       #00 pc 00000000001c2f20  <anonymous:6d728f4000>
+12-09 20:11:21.382 14438 14648 F S2Arm   : [s2a] Android fatal signal 11 addr=00000000000000a0 pc=0000006d76ab6f20 sp=0000001fe7290e60 ...
+
+## 第二局（pid 14438）
+12-09 20:11:21.424 14438 14648 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0xa0 in tid 14648 (nx-128), pid 14438 (android.w2:game)
+12-09 20:11:22.313 14817 14817 F DEBUG   :     signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x00000000000000a0 (read)
+12-09 20:11:22.313 14817 14817 F DEBUG   :     x0  0000000000000000  x1  0000000000000002  x2  0000000000000001
+12-09 20:11:22.313 14817 14817 F DEBUG   :     lr  0000006d76ab6d14  pc  0000006d76ab6f20  pst 0000000020001000
+12-09 20:11:22.313 14817 14817 F DEBUG   : backtrace:
+12-09 20:11:22.313 14817 14817 F DEBUG   :       #00 pc 00000000001c2f20  <anonymous:6d768f4000>
+12-09 20:11:21.424 14438 14648 F S2Arm   : [s2a] fatal seg pc: 6d768f4000-6d794b0000 r-xp 00000000 00:00 0 （流式补查）
+
+两局 pc 不同（基址不同），归一化到模块内偏移均为 main+0x1c2f20。

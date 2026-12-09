@@ -1,0 +1,66 @@
+FUNC_START=0x1c2590 (target-0x990)
+   001c2590  stp      x29, x30, [sp, #-0x60]!
+   001c2594  stp      x28, x27, [sp, #0x10]
+   001c2598  mov      x29, sp
+   001c259c  stp      x26, x25, [sp, #0x20]
+   001c25a0  stp      x24, x23, [sp, #0x30]
+   001c25a4  stp      x22, x21, [sp, #0x40]
+   001c25a8  stp      x20, x19, [sp, #0x50]
+   001c25ac  sub      sp, sp, #0x200
+   001c25b0  mov      x20, x2
+   001c25b4  mov      x24, x1
+   001c25b8  str      w3, [sp, #0xb0]
+   001c25bc  mov      x19, x0
+   001c25c0  cbz      x1, #0x1c40b0
+   001c25c4  ldrb     w0, [x24, #0x15c]
+   001c25c8  tbz      w3, #0, #0x1c40a8
+   001c25cc  sxtw     x8, w0
+   001c25d0  ldr      x10, [x20]
+   001c25d4  str      x8, [sp, #0xb8]
+   001c25d8  stur     xzr, [x29, #-0xc8]
+   001c25dc  adrp     x12, #0x395d000
+   001c25e0  ldp      w8, w22, [x20, #8]
+   001c25e4  stur     wzr, [x29, #-0xc0]
+   001c25e8  ldp      w9, w23, [x20, #0x10]
+   001c25ec  stp      xzr, xzr, [x29, #-0xb8]
+   ...
+   001c2ed0  str      x11, [x10, #8]
+   001c2ed4  ldr      x10, [x9, #8]
+   001c2ed8  cbz      x10, #0x1c2ee4
+   001c2edc  ldr      x11, [x9]
+   001c2ee0  str      x11, [x10]
+   001c2ee4  stp      xzr, xzr, [x9]
+   001c2ee8  ldr      w9, [x8, #0x10]
+   001c2eec  sub      w9, w9, #1
+   001c2ef0  str      w9, [x8, #0x10]
+   001c2ef4  ldrb     w8, [x20, #0x143]
+   001c2ef8  tbnz     w8, #0, #0x1c4438
+   001c2efc  mov      w8, #0x2291
+   001c2f00  ldrb     w8, [x19, x8]
+   001c2f04  tbnz     w8, #7, #0x1c4438
+   001c2f08  ldr      x0, [sp, #0xe0]
+   001c2f0c  bl       #0x2bb7a70
+   001c2f10  str      x22, [x20, #0x110]
+   001c2f14  strb     wzr, [x20, #0x141]
+   001c2f18  strb     w23, [x20, #0x142]
+   001c2f1c  str      x21, [x20, #0xc8]
+>> 001c2f20  ldrb     w23, [x21, #0xa0]
+   001c2f24  cbz      x24, #0x1c2f3c
+   001c2f28  ldr      w8, [x19, #0x2290]
+   001c2f2c  tbz      w8, #9, #0x1c2f38
+   001c2f30  ldrb     w9, [x21, #0xa1]
+   001c2f34  cbnz     w9, #0x1c387c
+   001c2f38  tbnz     w8, #0xa, #0x1c4780
+   001c2f3c  ldrb     w9, [x20, #0xb8]
+   001c2f40  adrp     x8, #0x2d51000
+   001c2f44  add      x8, x8, #0x598
+   001c2f48  ldr      x22, [sp, #0xe8]
+   001c2f4c  add      x8, x8, x9, lsl #4
+   001c2f50  str      x22, [x20, #0xc0]
+   001c2f54  ldr      x24, [x20, #0x10]
+   001c2f58  ldrb     w12, [x8]
+   001c2f5c  ldr      w9, [x8, #0xc]
+   001c2f60  ldp      w11, w10, [x8, #4]
+   001c2f64  add      x8, x20, #0x40
+   001c2f68  str      x8, [sp, #0xe0]
+   001c2f6c  ubfiz    w8, w10, #0x10, #8
