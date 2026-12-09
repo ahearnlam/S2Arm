@@ -583,6 +583,10 @@ NVN(nvnSamplerPoolGetSize, int, const NVNsamplerPool *sp) { return ((const dpool
 // ---------- Textures ----------
 #define TB(b) ((tex_builder_t *)(b))
 static int wideq16_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WIDE_Q16") != NULL; return v; }
+static int wq_flag(const char *env) { static int crop = -1, vp = -1, sc = -1; if (!strcmp(env, "DM_NVN_WQ_CROP")) { if (crop < 0) crop = getenv(env) != NULL; return crop; } if (!strcmp(env, "DM_NVN_WQ_VP")) { if (vp < 0) vp = getenv(env) != NULL; return vp; } if (sc < 0) sc = getenv(env) != NULL; return sc; }
+static int wq_crop_on(void) { return wq_flag("DM_NVN_WQ_CROP"); }
+static int wq_vp_on(void) { return wq_flag("DM_NVN_WQ_VP"); }
+static int wq_sc_on(void) { return wq_flag("DM_NVN_WQ_SC"); }
 static int dims_probe_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_DIMS") != NULL; return v; }   // 调试（debug.s2a.dims）：记录尺寸设定点
 extern uint64_t g_s2a_dbg_guest_lr;
 static void dbg_guest_pc(char *out, size_t n) { uint64_t g = g_s2a_dbg_guest_lr; module_t *m = module_of((void *)g); snprintf(out, n, "%s+%#llx", m ? m->name : "?", m ? (unsigned long long)(g - (uint64_t)m->base) : (unsigned long long)g); }
@@ -2547,7 +2551,7 @@ NVN(nvnCommandBufferClearDepthStencil, void, NVNcommandBuffer *c, float depth, u
 }
 NVN(nvnCommandBufferSetViewports, void, NVNcommandBuffer *c, int first, int n, const float *v) {
     if (n < 0 || first + n > 16) { LOG("【红】 SetViewports first=%d n=%d", first, n); return; }
-    if (wideq16_on()) {   // 试验C2d：1920 宽的视口按 2346/1920 放宽（只动宽=1920 的整幅视口）
+    if (wq_vp_on()) {   // 试验C2d：1920 宽的视口按 2346/1920 放宽（只动宽=1920 的整幅视口）
         float *vv = (float *)v;   // h_nvnCommandBufferSetViewports 直接读调用方数组：先复制再放宽
         static float buf[64]; float *w = vv;
         if (n * 4 <= 64) { memcpy(buf, v, (size_t)n * 16); w = buf;
@@ -2563,7 +2567,7 @@ NVN(nvnCommandBufferSetViewports, void, NVNcommandBuffer *c, int first, int n, c
     for (int i = 0; i < n; i++) memcpy(r->v[i], v + 4 * i, 16);
 }
 NVN(nvnCommandBufferSetScissor, void, NVNcommandBuffer *c, int x, int y, int w, int h) {
-    if (wideq16_on() && w == 1920) { static _Atomic unsigned ks; if (atomic_fetch_add(&ks, 1) < 20) LOG("宽改 剪裁 %dx%d -> 2346", w, h); w = 2346; }
+    if (wq_sc_on() && w == 1920) { static _Atomic unsigned ks; if (atomic_fetch_add(&ks, 1) < 20) LOG("宽改 剪裁 %dx%d -> 2346", w, h); w = 2346; }
     *REC(c, OP_SCISSOR, p_scissor) = (p_scissor){x, y, w, h};
 }
 NVN(nvnCommandBufferSetDepthRange, void, NVNcommandBuffer *c, float n, float f) { *REC(c, OP_DEPTH_RANGE, p_depth_range) = (p_depth_range){n, f}; }
@@ -3596,7 +3600,7 @@ NVN(nvnWindowSetPresentInterval, void, NVNwindow *w, int v) {
 static pthread_mutex_t g_vi_mu = PTHREAD_MUTEX_INITIALIZER; static int g_vi_crop[4];
 int32_t h_vi_set_layer_crop(void *layer, int32_t x, int32_t y, int32_t w, int32_t h) {
     (void)layer; int v[4] = {x, y, w, h}; if (w <= 0 || h <= 0 || x < 0 || y < 0) v[0] = v[1] = v[2] = v[3] = 0;   // 宽或高为 0：SDK 传 NULL = 清空（整张）
-    if (wideq16_on() && v[2] == 1920) { static _Atomic unsigned kc; if (atomic_fetch_add(&kc, 1) < 20) LOG("宽改 裁剪 1920 -> 2346（显示层）"); v[2] = 2346; }
+    if (wq_crop_on() && v[2] == 1920) { static _Atomic unsigned kc; if (atomic_fetch_add(&kc, 1) < 20) LOG("宽改 裁剪 1920 -> 2346（显示层）"); v[2] = 2346; }
     pthread_mutex_lock(&g_vi_mu); int ch = memcmp(g_vi_crop, v, sizeof v); memcpy(g_vi_crop, v, sizeof v); pthread_mutex_unlock(&g_vi_mu);
     if (ch) LOG("[nvn] 游戏设显示层裁切 %d,%d %dx%d%s", v[0], v[1], v[2], v[3], v[2] ? "（上屏按它取窗口贴图的区域）" : "（清空：上屏整张）");
     return 0;
@@ -3607,7 +3611,7 @@ NVN(nvnWindowSetCrop, void, NVNwindow *w, int x, int y, int ww, int hh) {
     win_t *o = (win_t *)w;
     // A zero dimension restores the full texture, including x/y, rather than storing a zero rectangle.
     if ((!ww || !hh) && o->ntex > 0 && o->tex[0]) { x = y = 0; ww = (int)CTX(o->tex[0])->d.width; hh = (int)CTX(o->tex[0])->d.height; }
-    if (wideq16_on() && ww == 1920) { static _Atomic unsigned kw; if (atomic_fetch_add(&kw, 1) < 20) LOG("宽改 裁剪 1920 -> 2346（窗口）"); ww = 2346; }
+    if (wq_crop_on() && ww == 1920) { static _Atomic unsigned kw; if (atomic_fetch_add(&kw, 1) < 20) LOG("宽改 裁剪 1920 -> 2346（窗口）"); ww = 2346; }
     int v[4] = {x, y, ww, hh};
     if (memcmp(o->crop, v, sizeof v)) LOG("[nvn] WindowCrop %d,%d %dx%d", x, y, ww, hh);
     memcpy(o->crop, v, sizeof v);
