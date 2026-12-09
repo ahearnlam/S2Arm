@@ -10,7 +10,10 @@
 #include "rp_state.h"
 #include "nvn_unimpl.h"
 #include "nvn_fmt_info.h"
+#include "nvn_plat.h"
 #include <math.h>
+#include <stdatomic.h>
+#include <stdio.h>
 #include <string.h>
 
 static int fmt_int(uint32_t f) {
@@ -51,6 +54,18 @@ void rp_op_draw_tex(nvn_gpu_cmd c, const p_draw_tex *o, const void *rec) {
     for (int i = 0; i < rt->n && i < 8; i++)
         if (rt->color[i] && rt->color[i]->serial == st.serial) { nvn_unimpl("draw_tex", "source_is_target", rec); return; }
     if (rt->depth && rt->depth->serial == st.serial) { nvn_unimpl("draw_tex", "source_is_target", rec); return; }
+
+    if (nvn_plat_flag("texlog", 0)) {   // 调试：每次 DrawTexture 一行（源序号 / 格式 / 尺寸、目标、目的矩形）——常规逐笔日志看不到这条路径
+        static _Atomic unsigned n;
+        if (atomic_fetch_add(&n, 1) < 3000) {
+            char b[220];
+            snprintf(b, sizeof b, "DrawTexture 源 #%llu(%#x %dx%d) 目标 #%llu(%#x %ux%u) 目的 %.0f,%.0f→%.0f,%.0f",
+                     (unsigned long long)st.serial, sfmt, st.d.width, st.d.height,
+                     (unsigned long long)rt->color[0]->serial, cfmt, rt->color[0]->d.width, rt->color[0]->d.height,
+                     (double)x0, (double)y0, (double)x1, (double)y1);
+            nvn_plat_log(NVN_PLAT_LOG_INFO, "draw_tex", b);
+        }
+    }
 
     // color(0) 的混合：照游戏当前状态。逻辑运算、高级混合、双源因子内置片元做不了，具名跳过；目标格式不能混合时关混合记账（同 rp_draw #1072）
     nvn_gpu_draw_tex_desc d; memset(&d, 0, sizeof d);
