@@ -1,0 +1,6 @@
+12-10 02:05:41.716  22835 22973 I S2Arm   : nvk shader: 程序累计：出包预编（库已打开）命中 1566 / 没有 370 / 坏 186 / 不可用 5（删 64 位能力声明 0）、离线库 0、跨局缓存 0、现场编 345、失败 370
+12-10 02:05:42.056  22835 22973 I S2Arm   : nvk shader: 程序累计：出包预编（库已打开）命中 1601 / 没有 370 / 坏 187 / 不可用 5（删 64 位能力声明 0）、离线库 0、跨局缓存 0、现场编 349、失败 370
+12-10 02:05:42.071  22835 22973 I S2Arm   : [s2a] direct compile rejected (TRANSLATION_DIAGNOSTIC): Attribute offset 0x3A0 (ViewportMask) is not supported by the host for stage Geometry. (stage gs)
+12-10 02:05:42.071  22835 22973 I S2Arm   : nvk shader: texture_pool_compile_reject reason=TRANSLATION_DIAGNOSTIC count=371
+12-10 02:05:42.076  22835 22973 I S2Arm   : [s2a] direct compile rejected (TRANSLATION_DIAGNOSTIC): Attribute offset 0x3A0 (ViewportMask) is not supported by the host for stage Geometry. (stage gs)
+12-10 02:05:42.082  22835 22973 I S2Arm   : [s2a] direct compile rejected (TRANSLATION_DIAGNOSTIC): Attribute offset 0x3A0 (ViewportMask) is not supported by the host for stage Geometry. (stage gs)
