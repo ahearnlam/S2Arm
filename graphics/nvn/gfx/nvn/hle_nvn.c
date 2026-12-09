@@ -619,11 +619,13 @@ static int dims_probe_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NV
 extern uint64_t g_s2a_dbg_guest_lr;
 static void dbg_guest_pc(char *out, size_t n) { uint64_t g = g_s2a_dbg_guest_lr; module_t *m = module_of((void *)g); snprintf(out, n, "%s+%#llx", m ? m->name : "?", m ? (unsigned long long)(g - (uint64_t)m->base) : (unsigned long long)g); }
 extern uint64_t g_s2a_dbg_guest_sp;
-// 调试：安全读（读不到只回错，不把进程带崩；同 rp_cpu_peek 口径）
+// 调试：安全读（读不到只回错，不把进程带崩；安卓走 /proc/self/mem 预读，未映射地址只回 EIO）
 static int wq_safe_read(void *dst, uintptr_t src, size_t n) {
 #if defined(__ANDROID__) || defined(__OHOS__)
-    struct iovec local = {dst, n}, remote = {(void *)src, n};
-    return process_vm_readv(getpid(), &local, 1, &remote, 1, 0) == (ssize_t)n;
+    static int fd = -2;
+    if (fd == -2) fd = open("/proc/self/mem", O_RDONLY | O_CLOEXEC);
+    if (fd < 0) return 0;
+    return pread(fd, dst, n, (off_t)src) == (ssize_t)n;
 #else
     vm_size_t got = 0;
     return vm_read_overwrite(mach_task_self(), (vm_address_t)src, (vm_size_t)n, (vm_address_t)dst, &got) == KERN_SUCCESS && got == n;
