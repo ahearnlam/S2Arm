@@ -259,6 +259,26 @@ static int run_common(const struct s2a_android_runtime_request *r,
             setenv("S2A_WIDEN_CAPS", "1", 1);
             fprintf(stderr, "[s2a] 调试：debug.s2a.widen=1 强制开满屏（S2A_WIDEN_CAPS=1）\n");
         }
+        // 宽屏点表试验：debug.s2a.widen_s0..s9 逐条拼成 S2A_WIDEN_SITES（属性值上限 92 字节，一条约放 4~5 个点）
+        static char sites[1024]; sites[0] = 0;
+        for (int i = 0; i < 10; i++) {
+            char nm[40], v[PROP_VALUE_MAX] = {0};
+            snprintf(nm, sizeof nm, "debug.s2a.widen_s%d", i);
+            if (__system_property_get(nm, v) > 0 && v[0]) {
+                size_t n = strlen(sites);
+                if (n && n + 1 < sizeof sites) sites[n++] = ',';
+                snprintf(sites + n, sizeof sites - n, "%s", v);
+            }
+        }
+        if (sites[0] && !getenv("S2A_WIDEN_SITES")) {
+            setenv("S2A_WIDEN_SITES", sites, 1);
+            fprintf(stderr, "[s2a] 调试：宽屏点表 %u 字节：%s\n", (unsigned)strlen(sites), sites);
+        }
+        char sw[PROP_VALUE_MAX] = {0};
+        if (__system_property_get("debug.s2a.screen_w", sw) > 0 && sw[0] && !getenv("S2A_SCREEN_W")) {
+            setenv("S2A_SCREEN_W", sw, 1);
+            fprintf(stderr, "[s2a] 调试：屏幕宽按 %s\n", sw);
+        }
     }
     s2a_caps_apply(r->services.game_data_dir);
     s2a_game_defaults_apply(r->module_dir, r->services.game_data_dir);   // 逐款缺省：清单之后、未设才写（模块目录 = main.npdm / 随行表所在；清单目录判杠杆）
