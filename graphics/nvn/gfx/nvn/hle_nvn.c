@@ -585,6 +585,24 @@ NVN(nvnSamplerPoolGetSize, int, const NVNsamplerPool *sp) { return ((const dpool
 static int dims_probe_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_DIMS") != NULL; return v; }   // 调试（debug.s2a.dims）：记录尺寸设定点
 extern uint64_t g_s2a_dbg_guest_lr;
 static void dbg_guest_pc(char *out, size_t n) { uint64_t g = g_s2a_dbg_guest_lr; module_t *m = module_of((void *)g); snprintf(out, n, "%s+%#llx", m ? m->name : "?", m ? (unsigned long long)(g - (uint64_t)m->base) : (unsigned long long)g); }
+extern uint64_t g_s2a_dbg_guest_sp;
+static void dbg_guest_chain(const char *tag, int v) {   // 调试：扫客体栈里落回同一模块、且前一条是 BL 的返回地址（还原调用链）
+    module_t *m = module_of((void *)g_s2a_dbg_guest_lr); uint64_t sp = g_s2a_dbg_guest_sp;
+    if (!m || !sp) { LOG("%s %d 客体=? 无栈读数", tag, v); return; }
+    const uint64_t base = (uint64_t)(uintptr_t)m->base, size = m->size;
+    char b[600]; int o = snprintf(b, sizeof b, "%s %d 客体=%s+%#llx 栈链:", tag, v, m->name, (unsigned long long)(g_s2a_dbg_guest_lr - base));
+    int shown = 0; uint64_t last = 0;
+    for (uint64_t p = sp & ~7ull; p < sp + (96u << 10) && o < (int)sizeof b - 40; p += 8) {
+        uint64_t x; memcpy(&x, (const void *)(uintptr_t)p, 8);
+        if (x < base + 8 || x >= base + size) continue;
+        uint32_t ins; memcpy(&ins, (const void *)(uintptr_t)(x - 4), 4);
+        if ((ins & 0xFC000000u) != 0x94000000u) continue;
+        if (x == last) continue; last = x;
+        o += snprintf(b + o, sizeof b - o, " %s+%#llx", m->name, (unsigned long long)(x - base));
+        if (++shown >= 12) break;
+    }
+    LOG("%s", b);
+}
 NVN(nvnTextureBuilderSetDefaults, void, NVNtextureBuilder *b) {
     NVNdevice *dev = TB(b)->dev; memset(b, 0, sizeof(tex_builder_t)); TB(b)->dev = dev;
     TB(b)->d.target = NVN_TEXTURE_TARGET_2D; TB(b)->d.levels = 1;
@@ -595,7 +613,8 @@ NVN(nvnTextureBuilderSetTarget, void, NVNtextureBuilder *b, NVNtextureTarget t) 
 NVN(nvnTextureBuilderSetWidth, void, NVNtextureBuilder *b, int v) {
     if (dims_probe_on()) { static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) < 300) {
         uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra); char gb[64]; dbg_guest_pc(gb, sizeof gb);
-        LOG("贴图尺寸 W=%d 客体=%s 桩=%s+%#llx", v, gb, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra); } }
+        LOG("贴图尺寸 W=%d 客体=%s 桩=%s+%#llx", v, gb, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra);
+        if (v == 1920) { static _Atomic unsigned kc; if (atomic_fetch_add(&kc, 1) < 3) dbg_guest_chain("W1920链", v); } } }
     TB(b)->d.width = v;
 }
 NVN(nvnTextureBuilderSetHeight, void, NVNtextureBuilder *b, int v) {
@@ -3483,6 +3502,7 @@ NVN(nvnWindowBuilderSetTextures, void, NVNwindowBuilder *b, int n, NVNtexture *c
             for (int i = 0; i < n && i < 4 && t[i] && o > 0 && o < (int)sizeof b0 - 40; i++) {
                 const tex_t *x = CTX(t[i]); o += snprintf(b0 + o, sizeof b0 - o, " #%llu:%ux%u", (unsigned long long)x->serial, x->d.width, x->d.height); }
             LOG("%s", b0);
+            { static _Atomic unsigned kw; if (atomic_fetch_add(&kw, 1) < 2) dbg_guest_chain("窗口链", n); }
         }
     }
     WB(b)->ntex = n; for (int i = 0; i < n; i++) WB(b)->tex[i] = t[i];
