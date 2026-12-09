@@ -585,6 +585,7 @@ NVN(nvnSamplerPoolGetSize, int, const NVNsamplerPool *sp) { return ((const dpool
 static int wideq16_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WIDE_Q16") != NULL; return v; }
 static int wq_log_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_LOG") != NULL; return v; }
 static _Atomic int g_wq_video_seen;   // 本帧有视频面写入（解码/转换）→ 呈现按 16:9 居中
+static _Atomic int g_wq_rt_w, g_wq_rt_h; static _Atomic uint64_t g_wq_rt_serial;   // 最近一次 SetRenderTargets 的颜色 0 目标（认界面视口画到哪张贴图）
 static int wq_vidbox_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_VIDBOX") != NULL; return v; }
 static int wq_vidskip_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_VIDSKIP") != NULL; return v; }
 static int wq_vidfull_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_VIDFULL") != NULL; return v; }
@@ -2539,6 +2540,8 @@ static const tex_t *tex_snap(void *rec_, size_t off, int k, const NVNtexture *t,
 NVN(nvnCommandBufferSetRenderTargets, void, NVNcommandBuffer *c, int n, const NVNtexture *const *ct, const NVNtextureView *const *cv,
     const NVNtexture *dt, const NVNtextureView *dv) {
     if (n < 0 || n > 8) { LOG("【红】 SetRenderTargets count %d", n); n = n < 0 ? 0 : 8; }
+    {   const tex_t *c0 = NULL; for (int i = 0; ct && i < n && !c0; i++) c0 = (const tex_t *)ct[i];
+        atomic_store(&g_wq_rt_w, c0 ? c0->d.width : 0); atomic_store(&g_wq_rt_h, c0 ? c0->d.height : 0); atomic_store(&g_wq_rt_serial, c0 ? (uint64_t)c0->serial : 0); }
     // 按实际内容录（nvn_obj.h p_set_rt_c）：只录 n 个槽，非空纹理才占指针与快照，有视图才录视图
     p_set_rt t = {.n = n};
     for (int i = 0; i < n; i++) { t.color[i] = ct ? (const tex_t *)ct[i] : NULL; copy_view(&t.cview[i], &t.has_cview[i], cv ? cv[i] : NULL); }
@@ -2563,12 +2566,14 @@ NVN(nvnCommandBufferClearDepthStencil, void, NVNcommandBuffer *c, float depth, u
 }
 NVN(nvnCommandBufferSetViewports, void, NVNcommandBuffer *c, int first, int n, const float *v) {
     if (n < 0 || first + n > 16) { LOG("【红】 SetViewports first=%d n=%d", first, n); return; }
-    if (wq_log_on()) {   // 记录出现过的视口尺寸（每种一次、封顶 24 行）：认界面层是 1600x900 还是别的画布
-        static float seen[24][4]; static int nseen;
+    if (wq_log_on()) {   // 视口 + 当前颜色目标（认界面层画到哪张图），每种组合一次、封顶 128 行
+        static struct { float x, y, w, h; int tw, th; } seen[128]; static int nseen;
         for (int i = 0; i < n; i++) {
-            float x = v[4 * i], y = v[4 * i + 1], ww = v[4 * i + 2], hh = v[4 * i + 3]; int dup = 0;
-            for (int k = 0; k < nseen; k++) if (seen[k][0] == x && seen[k][1] == y && seen[k][2] == ww && seen[k][3] == hh) { dup = 1; break; }
-            if (!dup) { if (nseen < 24) { seen[nseen][0] = x; seen[nseen][1] = y; seen[nseen][2] = ww; seen[nseen][3] = hh; nseen++; } LOG("视口原值 %g,%g %gx%g", (double)x, (double)y, (double)ww, (double)hh); }
+            float x = v[4 * i], y = v[4 * i + 1], ww = v[4 * i + 2], hh = v[4 * i + 3];
+            int tw = atomic_load(&g_wq_rt_w), th = atomic_load(&g_wq_rt_h), dup = 0;
+            for (int k = 0; k < nseen; k++) if (seen[k].x == x && seen[k].y == y && seen[k].w == ww && seen[k].h == hh && seen[k].tw == tw && seen[k].th == th) { dup = 1; break; }
+            if (!dup && nseen < 128) { seen[nseen].x = x; seen[nseen].y = y; seen[nseen].w = ww; seen[nseen].h = hh; seen[nseen].tw = tw; seen[nseen].th = th; nseen++;
+                LOG("视口原值 %g,%g %gx%g 目标 %dx%d", (double)x, (double)y, (double)ww, (double)hh, tw, th); }
         }
     }
     if (wq_vp_on() || wq_ui_on()) {
@@ -2577,9 +2582,10 @@ NVN(nvnCommandBufferSetViewports, void, NVNcommandBuffer *c, int first, int n, c
         if (n * 4 <= 64) { memcpy(buf, v, (size_t)n * 16); w = buf; int ch = 0;
             for (int i = 0; i < n; i++) {
                 float vw = w[4 * i + 2], vh = w[4 * i + 3];
-                if (wq_ui_on() && fabsf(vw - 1600.0f) < 0.5f && fabsf(vh - 900.0f) < 0.5f) {   // 界面层 1600x900 画布：等比 x1.2 到 1920x1080、水平居中（左边距 213）
-                    static _Atomic unsigned ku; if (atomic_fetch_add(&ku, 1) < 8) LOG("宽改 界面视口 %g,%g %gx%g -> %g,%g 1920x1080", (double)w[4 * i], (double)w[4 * i + 1], (double)vw, (double)vh, (double)(213.0f + 1.2f * w[4 * i]), (double)(1.2f * w[4 * i + 1]));
-                    w[4 * i] = 213.0f + 1.2f * w[4 * i]; w[4 * i + 1] *= 1.2f; w[4 * i + 2] = 1920.0f; w[4 * i + 3] = 1080.0f; ch = 1;
+                if (wq_ui_on() && fabsf(vw - 1600.0f) < 0.5f && fabsf(vh - 896.0f) < 0.5f && atomic_load(&g_wq_rt_w) >= 2340) {   // TotK 界面层 1600x896 画到窗口：按画布铺满 2346x1080（横 1.46625 / 纵 1.20536，与场景 1.833/1.5 同一横纵比）
+                    static _Atomic unsigned ku; if (atomic_fetch_add(&ku, 1) < 8) LOG("宽改 界面视口 %g,%g %gx%g 目标%d -> 铺满 2346x1080", (double)w[4 * i], (double)w[4 * i + 1], (double)vw, (double)vh, atomic_load(&g_wq_rt_w));
+                    w[4 * i] = w[4 * i] * (2346.0f / 1600.0f); w[4 * i + 1] = w[4 * i + 1] * (1080.0f / 896.0f);
+                    w[4 * i + 2] = vw * (2346.0f / 1600.0f); w[4 * i + 3] = vh * (1080.0f / 896.0f); ch = 1;
                 } else if (wq_vp_on() && !(wq_vidskip_on() && atomic_load(&g_wq_video_seen)) && fabsf(vw - 1920.0f) < 0.5f) {   // 1920 宽的整幅视口按 2346 放宽；视频帧不动
                     static _Atomic unsigned kv; if (atomic_fetch_add(&kv, 1) < 20) LOG("宽改 视口 %gx%g -> 2346", (double)vw, (double)vh);
                     w[4 * i + 2] = 2346.0f; ch = 1;
@@ -2593,9 +2599,18 @@ NVN(nvnCommandBufferSetViewports, void, NVNcommandBuffer *c, int first, int n, c
     for (int i = 0; i < n; i++) memcpy(r->v[i], v + 4 * i, 16);
 }
 NVN(nvnCommandBufferSetScissor, void, NVNcommandBuffer *c, int x, int y, int w, int h) {
-    if (wq_ui_on() && w == 1600 && h == 900) {   // 界面剪裁跟着界面视口一起 x1.2 并居中
-        static _Atomic unsigned ku; if (atomic_fetch_add(&ku, 1) < 8) LOG("宽改 界面剪裁 %d,%d %dx%d -> 居中 1920x1080", x, y, w, h);
-        x = 213 + (int)((float)x * 1.2f + 0.5f); y = (int)((float)y * 1.2f + 0.5f); w = 1920; h = 1080;
+    if (wq_log_on()) {
+        static struct { int x, y, w, h, tw, th; } seen[64]; static int nseen;
+        int tw = atomic_load(&g_wq_rt_w), th = atomic_load(&g_wq_rt_h), dup = 0;
+        for (int k = 0; k < nseen; k++) if (seen[k].x == x && seen[k].y == y && seen[k].w == w && seen[k].h == h && seen[k].tw == tw && seen[k].th == th) { dup = 1; break; }
+        if (!dup && nseen < 64) { seen[nseen].x = x; seen[nseen].y = y; seen[nseen].w = w; seen[nseen].h = h; seen[nseen].tw = tw; seen[nseen].th = th; nseen++;
+            LOG("剪裁原值 %d,%d %dx%d 目标 %dx%d", x, y, w, h, tw, th); }
+    }
+    if (wq_ui_on() && atomic_load(&g_wq_rt_w) >= 2340 && x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 1601 && y + h <= 897) {   // 界面剪裁（落在 1600x896 画布内）跟着界面视口一起铺满
+        static _Atomic unsigned ku; if (atomic_fetch_add(&ku, 1) < 8) LOG("宽改 界面剪裁 %d,%d %dx%d -> 铺满", x, y, w, h);
+        int nx = (int)((float)x * (2346.0f / 1600.0f) + 0.5f), ny = (int)((float)y * (1080.0f / 896.0f) + 0.5f);
+        int nw = (int)((float)w * (2346.0f / 1600.0f) + 0.5f), nh = (int)((float)h * (1080.0f / 896.0f) + 0.5f);
+        x = nx; y = ny; w = nw; h = nh;
     } else if (wq_sc_on() && w == 1920 && !(wq_vidskip_on() && atomic_load(&g_wq_video_seen))) {
         static _Atomic unsigned ks; if (atomic_fetch_add(&ks, 1) < 20) LOG("宽改 剪裁 %dx%d -> 2346", w, h); w = 2346;
     }
