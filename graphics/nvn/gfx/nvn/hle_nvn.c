@@ -5522,7 +5522,17 @@ NVN(nvnMultisampleStateGetSampleLocationsGridEnable, NVNboolean, const NVNmultis
 NVN(nvnBufferBuilderGetSize, size_t, const NVNbufferBuilder *b) { return (size_t)((const buf_builder_t *)b)->size; }
 NVN(nvnBufferBuilderGetMemoryOffset, ptrdiff_t, const NVNbufferBuilder *b) { return (ptrdiff_t)((const buf_builder_t *)b)->off; }
 NVN(nvnTextureBuilderGetTarget, NVNtextureTarget, const NVNtextureBuilder *b) { return (NVNtextureTarget)((const tex_builder_t *)b)->d.target; }
-NVN(nvnTextureBuilderGetWidth, int, const NVNtextureBuilder *b) { return (int)((const tex_builder_t *)b)->d.width; }
+static int wideq16_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WIDE_Q16") != NULL; return v; }
+NVN(nvnTextureBuilderGetWidth, int, const NVNtextureBuilder *b) {
+    const tex_builder_t *o = (const tex_builder_t *)b;
+    const int w = (int)o->d.width, h = (int)o->d.height;
+    if (wideq16_on() && w > 0 && h > 0 && (long long)w * 9 == (long long)h * 16) {   // 16:9 构建器：宽度按 2346/1920 放大（C2 实验）
+        const int s = (int)(((long long)w * 2346 + 960) / 1920);
+        static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) < 40) LOG("宽查询 16:9 %dx%d -> %d", w, h, s);
+        return s;
+    }
+    return w;
+}
 NVN(nvnTextureBuilderGetHeight, int, const NVNtextureBuilder *b) { return (int)((const tex_builder_t *)b)->d.height; }
 NVN(nvnTextureBuilderGetDepth, int, const NVNtextureBuilder *b) { return (int)((const tex_builder_t *)b)->d.depth; }
 NVN(nvnTextureBuilderGetLevels, int, const NVNtextureBuilder *b) { return (int)((const tex_builder_t *)b)->d.levels; }
