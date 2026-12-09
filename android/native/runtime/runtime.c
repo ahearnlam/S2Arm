@@ -298,6 +298,9 @@ static int run_common(const struct s2a_android_runtime_request *r,
         {   char qv2[PROP_VALUE_MAX] = {0};
             if (__system_property_get("debug.s2a.wq_sc", qv2) > 0 && qv2[0] == '1' && !getenv("DM_NVN_WQ_SC")) setenv("DM_NVN_WQ_SC", "1", 1);
         }
+        {   char qv2[PROP_VALUE_MAX] = {0};
+            if (__system_property_get("debug.s2a.wq_ui", qv2) > 0 && qv2[0] == '1' && !getenv("DM_NVN_WQ_UI")) setenv("DM_NVN_WQ_UI", "1", 1);
+        }
         {   char qv3[PROP_VALUE_MAX] = {0};
             if (__system_property_get("debug.s2a.wq_log", qv3) > 0 && qv3[0] == '1' && !getenv("DM_NVN_WQ_LOG")) setenv("DM_NVN_WQ_LOG", "1", 1);
         }

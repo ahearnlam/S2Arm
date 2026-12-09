@@ -594,6 +594,7 @@ static int wq_flag(const char *env) { static int crop = -1, vp = -1, sc = -1; if
 static int wq_crop_on(void) { return wq_flag("DM_NVN_WQ_CROP"); }
 static int wq_vp_on(void) { return wq_flag("DM_NVN_WQ_VP"); }
 static int wq_sc_on(void) { return wq_flag("DM_NVN_WQ_SC"); }
+static int wq_ui_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_UI") != NULL; return v; }
 static int dims_probe_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_DIMS") != NULL; return v; }   // 调试（debug.s2a.dims）：记录尺寸设定点
 extern uint64_t g_s2a_dbg_guest_lr;
 static void dbg_guest_pc(char *out, size_t n) { uint64_t g = g_s2a_dbg_guest_lr; module_t *m = module_of((void *)g); snprintf(out, n, "%s+%#llx", m ? m->name : "?", m ? (unsigned long long)(g - (uint64_t)m->base) : (unsigned long long)g); }
@@ -2562,15 +2563,29 @@ NVN(nvnCommandBufferClearDepthStencil, void, NVNcommandBuffer *c, float depth, u
 }
 NVN(nvnCommandBufferSetViewports, void, NVNcommandBuffer *c, int first, int n, const float *v) {
     if (n < 0 || first + n > 16) { LOG("【红】 SetViewports first=%d n=%d", first, n); return; }
-    if (wq_vp_on() && !(wq_vidskip_on() && atomic_load(&g_wq_video_seen))) {   // 试验C2d：1920 宽的视口按 2346/1920 放宽（只动宽=1920 的整幅视口）；视频帧不动
+    if (wq_log_on()) {   // 记录出现过的视口尺寸（每种一次、封顶 24 行）：认界面层是 1600x900 还是别的画布
+        static float seen[24][4]; static int nseen;
+        for (int i = 0; i < n; i++) {
+            float x = v[4 * i], y = v[4 * i + 1], ww = v[4 * i + 2], hh = v[4 * i + 3]; int dup = 0;
+            for (int k = 0; k < nseen; k++) if (seen[k][0] == x && seen[k][1] == y && seen[k][2] == ww && seen[k][3] == hh) { dup = 1; break; }
+            if (!dup) { if (nseen < 24) { seen[nseen][0] = x; seen[nseen][1] = y; seen[nseen][2] = ww; seen[nseen][3] = hh; nseen++; } LOG("视口原值 %g,%g %gx%g", (double)x, (double)y, (double)ww, (double)hh); }
+        }
+    }
+    if (wq_vp_on() || wq_ui_on()) {
         float *vv = (float *)v;   // h_nvnCommandBufferSetViewports 直接读调用方数组：先复制再放宽
         static float buf[64]; float *w = vv;
-        if (n * 4 <= 64) { memcpy(buf, v, (size_t)n * 16); w = buf;
-            for (int i = 0; i < n; i++) if (fabsf(w[4 * i + 2] - 1920.0f) < 0.5f) {
-                static _Atomic unsigned kv; if (atomic_fetch_add(&kv, 1) < 20) LOG("宽改 视口 %gx%g -> 2346", (double)w[4 * i + 2], (double)w[4 * i + 3]);
-                w[4 * i + 2] = 2346.0f;
+        if (n * 4 <= 64) { memcpy(buf, v, (size_t)n * 16); w = buf; int ch = 0;
+            for (int i = 0; i < n; i++) {
+                float vw = w[4 * i + 2], vh = w[4 * i + 3];
+                if (wq_ui_on() && fabsf(vw - 1600.0f) < 0.5f && fabsf(vh - 900.0f) < 0.5f) {   // 界面层 1600x900 画布：等比 x1.2 到 1920x1080、水平居中（左边距 213）
+                    static _Atomic unsigned ku; if (atomic_fetch_add(&ku, 1) < 8) LOG("宽改 界面视口 %g,%g %gx%g -> %g,%g 1920x1080", (double)w[4 * i], (double)w[4 * i + 1], (double)vw, (double)vh, (double)(213.0f + 1.2f * w[4 * i]), (double)(1.2f * w[4 * i + 1]));
+                    w[4 * i] = 213.0f + 1.2f * w[4 * i]; w[4 * i + 1] *= 1.2f; w[4 * i + 2] = 1920.0f; w[4 * i + 3] = 1080.0f; ch = 1;
+                } else if (wq_vp_on() && !(wq_vidskip_on() && atomic_load(&g_wq_video_seen)) && fabsf(vw - 1920.0f) < 0.5f) {   // 1920 宽的整幅视口按 2346 放宽；视频帧不动
+                    static _Atomic unsigned kv; if (atomic_fetch_add(&kv, 1) < 20) LOG("宽改 视口 %gx%g -> 2346", (double)vw, (double)vh);
+                    w[4 * i + 2] = 2346.0f; ch = 1;
+                }
             }
-            v = buf;
+            if (ch) v = buf;
         }
     }
     // 按实际个数录（同 RECN 上方说明）：定长 400 字节时 Mario Tennis Aces 每画一次设一次视口，1 MB 命令内存用满后回调游戏，而那块缓冲没注册溢出处理 → 跳空指针（11-01）
@@ -2578,7 +2593,12 @@ NVN(nvnCommandBufferSetViewports, void, NVNcommandBuffer *c, int first, int n, c
     for (int i = 0; i < n; i++) memcpy(r->v[i], v + 4 * i, 16);
 }
 NVN(nvnCommandBufferSetScissor, void, NVNcommandBuffer *c, int x, int y, int w, int h) {
-    if (wq_sc_on() && w == 1920 && !(wq_vidskip_on() && atomic_load(&g_wq_video_seen))) { static _Atomic unsigned ks; if (atomic_fetch_add(&ks, 1) < 20) LOG("宽改 剪裁 %dx%d -> 2346", w, h); w = 2346; }
+    if (wq_ui_on() && w == 1600 && h == 900) {   // 界面剪裁跟着界面视口一起 x1.2 并居中
+        static _Atomic unsigned ku; if (atomic_fetch_add(&ku, 1) < 8) LOG("宽改 界面剪裁 %d,%d %dx%d -> 居中 1920x1080", x, y, w, h);
+        x = 213 + (int)((float)x * 1.2f + 0.5f); y = (int)((float)y * 1.2f + 0.5f); w = 1920; h = 1080;
+    } else if (wq_sc_on() && w == 1920 && !(wq_vidskip_on() && atomic_load(&g_wq_video_seen))) {
+        static _Atomic unsigned ks; if (atomic_fetch_add(&ks, 1) < 20) LOG("宽改 剪裁 %dx%d -> 2346", w, h); w = 2346;
+    }
     *REC(c, OP_SCISSOR, p_scissor) = (p_scissor){x, y, w, h};
 }
 NVN(nvnCommandBufferSetDepthRange, void, NVNcommandBuffer *c, float n, float f) { *REC(c, OP_DEPTH_RANGE, p_depth_range) = (p_depth_range){n, f}; }
