@@ -859,10 +859,11 @@ NVN(nvnTextureInitialize, NVNboolean, NVNtexture *t, const NVNtextureBuilder *b)
     memset(o, 0, sizeof *o);
     o->magic = MAGIC('T', 'E', 'X', 0); o->d = s->d; o->pool = s->pool; o->off = s->off;
     o->has_layout = s->has_layout; memcpy(o->layout, s->layout, 8); o->set_swz = s->set_swz; o->stencil = s->stencil; o->swz = s->swz;
-    if (wideq16_on()) {   // C2h：16:9 纹理初始化时放宽宽度，视频解码面除外（解码器按原宽写，放大就花屏）
+    if (wideq16_on()) {   // C2i：16:9 纹理初始化时放宽宽度；视频面（VIDEO_DECODE 或 R8/RG8 平面）不放大
         const int w0 = (int)o->d.width, h0 = (int)o->d.height;
-        if (w0 > 0 && h0 > 0 && (long long)w0 * 9 == (long long)h0 * 16 && !(o->d.flags & NVN_TEXTURE_FLAGS_VIDEO_DECODE) && o->d.target != NVN_TEXTURE_TARGET_BUFFER) {
-            o->d.width = 2346; static _Atomic unsigned kt; if (atomic_fetch_add(&kt, 1) < 20) LOG("宽改 纹理初始化 %dx%d -> 2346x%d", w0, h0, h0);
+        if (w0 > 0 && h0 > 0 && (long long)w0 * 9 == (long long)h0 * 16 && !(o->d.flags & NVN_TEXTURE_FLAGS_VIDEO_DECODE)
+            && o->d.format != NVN_FORMAT_R8 && o->d.format != NVN_FORMAT_RG8 && o->d.target != NVN_TEXTURE_TARGET_BUFFER) {
+            o->d.width = 2346; static _Atomic unsigned kt; if (atomic_fetch_add(&kt, 1) < 40) LOG("宽改 纹理初始化 %dx%d -> 2346x%d 格式%#x 标志%#x", w0, h0, h0, (unsigned)o->d.format, (unsigned)o->d.flags);
         }
     }
     nvn_tex_layout(&o->d, &o->L);
