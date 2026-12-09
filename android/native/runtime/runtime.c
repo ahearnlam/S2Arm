@@ -310,6 +310,9 @@ static int run_common(const struct s2a_android_runtime_request *r,
         {   char qv2[PROP_VALUE_MAX] = {0};
             if (__system_property_get("debug.s2a.wq_ui3", qv2) > 0 && qv2[0] == '1' && !getenv("DM_NVN_WQ_UI3")) setenv("DM_NVN_WQ_UI3", "1", 1);
         }
+        {   char qv2[PROP_VALUE_MAX] = {0};
+            if (__system_property_get("debug.s2a.wq_uib", qv2) > 0 && qv2[0] == '1' && !getenv("DM_NVN_WQ_UIB")) setenv("DM_NVN_WQ_UIB", "1", 1);
+        }
         {   static const char *const kn[] = {"uwmin", "uwmax", "swmin", "swmax", "pg"};   // 候选D 的数值属性：原样转成环境变量
             static const char *const en[] = {"DM_NVN_WQ_UWMIN", "DM_NVN_WQ_UWMAX", "DM_NVN_WQ_SWMIN", "DM_NVN_WQ_SWMAX", "DM_NVN_WQ_PG"};
             for (unsigned i = 0; i < sizeof kn / sizeof *kn; i++) {

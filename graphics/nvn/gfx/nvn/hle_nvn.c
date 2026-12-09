@@ -584,6 +584,7 @@ NVN(nvnSamplerPoolGetSize, int, const NVNsamplerPool *sp) { return ((const dpool
 // ---------- Textures ----------
 #define TB(b) ((tex_builder_t *)(b))
 static int wideq16_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WIDE_Q16") != NULL; return v; }
+static int wq_uib_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_UIB") != NULL; return v; }   // 试验：界面贴图 1600x896 改 2346x1080，看布局是否按贴图宽定位
 static int wq_log_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_LOG") != NULL; return v; }
 static _Atomic int g_wq_video_seen;   // 本帧有视频面写入（解码/转换）→ 呈现按 16:9 居中
 static _Atomic int g_wq_rt_w, g_wq_rt_h; static _Atomic uint64_t g_wq_rt_serial;   // 最近一次 SetRenderTargets 的颜色 0 目标（认界面视口画到哪张贴图）
@@ -659,6 +660,7 @@ NVN(nvnTextureBuilderSetFlags, void, NVNtextureBuilder *b, int f) { TB(b)->d.fla
 NVN(nvnTextureBuilderSetTarget, void, NVNtextureBuilder *b, NVNtextureTarget t) { TB(b)->d.target = t; }
 NVN(nvnTextureBuilderSetWidth, void, NVNtextureBuilder *b, int v) {
     if (wideq16_on() && v == 1920) v = 2346;   // 与 C2g 相同：构建器里就存放宽后的宽（游戏查到的尺寸与画布一致）
+    if (wq_uib_on() && v == 1600) { v = 2346; static _Atomic unsigned ku; if (atomic_fetch_add(&ku, 1) < 10) LOG("宽改 界面贴图宽 1600 -> 2346"); }
     if (dims_probe_on()) {
         int special = (v == 1600 || v == 896);   // 界面画布宽高：不受 300 行配额，单独记
         static _Atomic unsigned k, ks;
@@ -672,6 +674,7 @@ NVN(nvnTextureBuilderSetWidth, void, NVNtextureBuilder *b, int v) {
     TB(b)->d.width = v;
 }
 NVN(nvnTextureBuilderSetHeight, void, NVNtextureBuilder *b, int v) {
+    if (wq_uib_on() && v == 896) { v = 1080; static _Atomic unsigned ku; if (atomic_fetch_add(&ku, 1) < 10) LOG("宽改 界面贴图高 896 -> 1080"); }
     if (dims_probe_on()) {
         int special = (v == 1600 || v == 896);
         static _Atomic unsigned k, ks;
@@ -946,8 +949,12 @@ NVN(nvnTextureFinalize, void, NVNtexture *t) {
     TX(t)->serial = 0; TX(t)->magic = 0;
 }
 NVN(nvnTextureGetFlags, NVNtextureFlags, const NVNtexture *t) { return (NVNtextureFlags)CTX(t)->d.flags; }
-NVN(nvnTextureGetWidth, int, const NVNtexture *t) { return (int)CTX(t)->d.width; }
-NVN(nvnTextureGetHeight, int, const NVNtexture *t) { return (int)CTX(t)->d.height; }
+NVN(nvnTextureGetWidth, int, const NVNtexture *t) { int w = (int)CTX(t)->d.width;
+    if (dims_probe_on() && w == 2346) { static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) < 20) { char gb[64]; dbg_guest_pc(gb, sizeof gb); LOG("贴图查宽 %d 客体=%s", w, gb); } }
+    return w; }
+NVN(nvnTextureGetHeight, int, const NVNtexture *t) { int h = (int)CTX(t)->d.height;
+    if (dims_probe_on() && h == 1080) { static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) < 20) { char gb[64]; dbg_guest_pc(gb, sizeof gb); LOG("贴图查高 %d 客体=%s", h, gb); } }
+    return h; }
 NVN(nvnTextureGetDepth, int, const NVNtexture *t) { return (int)CTX(t)->d.depth; }
 NVN(nvnTextureGetStorageSize, int, const NVNtexture *t) { return (int)CTX(t)->L.size; }
 // ---- GL 互操作名字：TextureInitialize 按它接 GL 纹理的存储与描述（nvn_be_tex_from_gl）；Get 读回构建器上记的名字 ----
@@ -5608,6 +5615,7 @@ NVN(nvnSamplerCompare, NVNboolean, const NVNsampler *a, const NVNsampler *b) {
 // Texture builder / texture / view
 NVN(nvnTextureBuilderSetSize2D, void, NVNtextureBuilder *b, int w, int h) {
     if (wideq16_on() && w == 1920 && h == 1080) { w = 2346; static _Atomic unsigned k2; if (atomic_fetch_add(&k2, 1) < 20) LOG("宽改 Size2D 1920x1080 -> 2346x1080"); }
+    if (wq_uib_on() && w == 1600 && h == 896) { w = 2346; h = 1080; static _Atomic unsigned ku; if (atomic_fetch_add(&ku, 1) < 10) LOG("宽改 Size2D 1600x896 -> 2346x1080"); }
     if (dims_probe_on()) {
         int special = (w == 1600 && h == 896) || (w == 1920 && h == 1080);
         static _Atomic unsigned k, ks;
