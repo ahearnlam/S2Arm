@@ -644,16 +644,28 @@ NVN(nvnTextureBuilderSetFlags, void, NVNtextureBuilder *b, int f) { TB(b)->d.fla
 NVN(nvnTextureBuilderSetTarget, void, NVNtextureBuilder *b, NVNtextureTarget t) { TB(b)->d.target = t; }
 NVN(nvnTextureBuilderSetWidth, void, NVNtextureBuilder *b, int v) {
     if (wideq16_on() && v == 1920) v = 2346;   // 与 C2g 相同：构建器里就存放宽后的宽（游戏查到的尺寸与画布一致）
-    if (dims_probe_on()) { static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) < 300) {
-        uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra); char gb[64]; dbg_guest_pc(gb, sizeof gb);
-        LOG("贴图尺寸 W=%d 客体=%s 桩=%s+%#llx", v, gb, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra);
-        if (v == 1920) { static _Atomic unsigned kc; if (atomic_fetch_add(&kc, 1) < 3) dbg_guest_chain("W1920链", v); } } }
+    if (dims_probe_on()) {
+        int special = (v == 1600 || v == 896);   // 界面画布宽高：不受 300 行配额，单独记
+        static _Atomic unsigned k, ks;
+        if ((special ? atomic_fetch_add(&ks, 1) < 20 : atomic_fetch_add(&k, 1) < 300)) {
+            uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra); char gb[64]; dbg_guest_pc(gb, sizeof gb);
+            LOG("贴图尺寸 W=%d 客体=%s 桩=%s+%#llx", v, gb, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra);
+            if (v == 1920) { static _Atomic unsigned kc; if (atomic_fetch_add(&kc, 1) < 3) dbg_guest_chain("W1920链", v); }
+            if (special) dbg_guest_chain("W界面链", v);
+        }
+    }
     TB(b)->d.width = v;
 }
 NVN(nvnTextureBuilderSetHeight, void, NVNtextureBuilder *b, int v) {
-    if (dims_probe_on()) { static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) < 300) {
-        uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra); char gb[64]; dbg_guest_pc(gb, sizeof gb);
-        LOG("贴图尺寸 H=%d 客体=%s 桩=%s+%#llx", v, gb, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra); } }
+    if (dims_probe_on()) {
+        int special = (v == 1600 || v == 896);
+        static _Atomic unsigned k, ks;
+        if ((special ? atomic_fetch_add(&ks, 1) < 20 : atomic_fetch_add(&k, 1) < 300)) {
+            uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra); char gb[64]; dbg_guest_pc(gb, sizeof gb);
+            LOG("贴图尺寸 H=%d 客体=%s 桩=%s+%#llx", v, gb, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra);
+            if (special) dbg_guest_chain("H界面链", v);
+        }
+    }
     TB(b)->d.height = v;
 }
 NVN(nvnTextureBuilderSetDepth, void, NVNtextureBuilder *b, int v) { TB(b)->d.depth = v; }
@@ -2593,6 +2605,15 @@ NVN(nvnCommandBufferSetViewports, void, NVNcommandBuffer *c, int first, int n, c
             for (int k = 0; k < nseen; k++) if (seen[k].x == x && seen[k].y == y && seen[k].w == ww && seen[k].h == hh && seen[k].tw == tw && seen[k].th == th) { dup = 1; break; }
             if (!dup && nseen < 128) { seen[nseen].x = x; seen[nseen].y = y; seen[nseen].w = ww; seen[nseen].h = hh; seen[nseen].tw = tw; seen[nseen].th = th; nseen++;
                 LOG("视口原值 %g,%g %gx%g 目标 %dx%d", (double)x, (double)y, (double)ww, (double)hh, tw, th); }
+        }
+    }
+    if (wq_log_on()) {   // 视口设定点的游戏侧调用链：1600x896（界面）与 1920x1080 各记一两次，钉调用函数
+        for (int i = 0; i < n; i++) {
+            float ww = v[4 * i + 2], hh = v[4 * i + 3];
+            if ((fabsf(ww - 1600.0f) < 0.5f && fabsf(hh - 896.0f) < 0.5f) || (fabsf(ww - 1920.0f) < 0.5f && fabsf(hh - 1080.0f) < 0.5f)) {
+                static _Atomic unsigned kv1600, kv1920;
+                if ((ww > 1700.0f ? atomic_fetch_add(&kv1920, 1) : atomic_fetch_add(&kv1600, 1)) < 2) dbg_guest_chain(ww > 1700.0f ? "视口1920链" : "视口1600链", (int)ww);
+            }
         }
     }
     if (wq_vp_on() || wq_ui_on() || wq_ui2_on() || wq_ui3_on() || wq_pg() || wq_env_int("DM_NVN_WQ_UWMIN", -1) >= 0) {
@@ -5572,9 +5593,15 @@ NVN(nvnSamplerCompare, NVNboolean, const NVNsampler *a, const NVNsampler *b) {
 // Texture builder / texture / view
 NVN(nvnTextureBuilderSetSize2D, void, NVNtextureBuilder *b, int w, int h) {
     if (wideq16_on() && w == 1920 && h == 1080) { w = 2346; static _Atomic unsigned k2; if (atomic_fetch_add(&k2, 1) < 20) LOG("宽改 Size2D 1920x1080 -> 2346x1080"); }
-    if (dims_probe_on()) { static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) < 300) {
-        uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra); char gb[64]; dbg_guest_pc(gb, sizeof gb);
-        LOG("贴图尺寸 2D %dx%d 客体=%s 桩=%s+%#llx", w, h, gb, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra); } }
+    if (dims_probe_on()) {
+        int special = (w == 1600 && h == 896) || (w == 1920 && h == 1080);
+        static _Atomic unsigned k, ks;
+        if ((special ? atomic_fetch_add(&ks, 1) < 20 : atomic_fetch_add(&k, 1) < 300)) {
+            uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra); char gb[64]; dbg_guest_pc(gb, sizeof gb);
+            LOG("贴图尺寸 2D %dx%d 客体=%s 桩=%s+%#llx", w, h, gb, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra);
+            if (special) dbg_guest_chain("2D界面链", w);
+        }
+    }
     TB(b)->d.width = w; TB(b)->d.height = h; TB(b)->d.depth = 1;
 }
 NVN(nvnTextureBuilderSetSize3D, void, NVNtextureBuilder *b, int w, int h, int d) { TB(b)->d.width = w; TB(b)->d.height = h; TB(b)->d.depth = d; }
