@@ -28,7 +28,8 @@ extern const uint32_t xs_stubs[], xs_leaf_stubs[];
 XS_INTERNAL void *g_xs_fn[XS_MAX]; // 桩号 → 宿主实现（entry.S 读）
 uint64_t g_xs_key;              // 本线程槽的 pthread 键（pthread_getspecific 用）
 XS_INTERNAL uint64_t g_xs_off;
-XS_INTERNAL uint64_t g_s2a_dbg_guest_lr;   // 调试：最近一次客体→宿主调用的客体返回地址（entry.S 写，HLE 日志读）  // 本线程槽相对 TSD 基址的字节偏移（entry.S 读；Apple key*8，Android key 表偏移）
+XS_INTERNAL uint64_t g_s2a_dbg_guest_lr;
+XS_INTERNAL uint64_t g_s2a_dbg_guest_sp;   // 调试：最近一次客体→宿主调用的客体 sp   // 调试：最近一次客体→宿主调用的客体返回地址（entry.S 写，HLE 日志读）  // 本线程槽相对 TSD 基址的字节偏移（entry.S 读；Apple key*8，Android key 表偏移）
 #undef XS_INTERNAL
 static unsigned g_nxs; static pthread_mutex_t g_xs_mu = PTHREAD_MUTEX_INITIALIZER;
 static pthread_once_t g_xs_plat_once = PTHREAD_ONCE_INIT;
