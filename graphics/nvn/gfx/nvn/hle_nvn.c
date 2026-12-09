@@ -621,6 +621,7 @@ NVN(nvnTextureBuilderSetDevice, void, NVNtextureBuilder *b, NVNdevice *d) { TB(b
 NVN(nvnTextureBuilderSetFlags, void, NVNtextureBuilder *b, int f) { TB(b)->d.flags = f; }
 NVN(nvnTextureBuilderSetTarget, void, NVNtextureBuilder *b, NVNtextureTarget t) { TB(b)->d.target = t; }
 NVN(nvnTextureBuilderSetWidth, void, NVNtextureBuilder *b, int v) {
+    if (wideq16_on() && v == 1920) v = 2346;   // 与 C2g 相同：构建器里就存放宽后的宽（游戏查到的尺寸与画布一致）
     if (dims_probe_on()) { static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) < 300) {
         uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra); char gb[64]; dbg_guest_pc(gb, sizeof gb);
         LOG("贴图尺寸 W=%d 客体=%s 桩=%s+%#llx", v, gb, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra);
@@ -862,12 +863,9 @@ NVN(nvnTextureInitialize, NVNboolean, NVNtexture *t, const NVNtextureBuilder *b)
     memset(o, 0, sizeof *o);
     o->magic = MAGIC('T', 'E', 'X', 0); o->d = s->d; o->pool = s->pool; o->off = s->off;
     o->has_layout = s->has_layout; memcpy(o->layout, s->layout, 8); o->set_swz = s->set_swz; o->stencil = s->stencil; o->swz = s->swz;
-    if (wideq16_on()) {   // C2i：16:9 纹理初始化时放宽宽度；视频面（VIDEO_DECODE 或 R8/RG8 平面）不放大
-        const int w0 = (int)o->d.width, h0 = (int)o->d.height;
-        if (w0 > 0 && h0 > 0 && (long long)w0 * 9 == (long long)h0 * 16 && !(o->d.flags & NVN_TEXTURE_FLAGS_VIDEO_DECODE)
-            && o->d.format != NVN_FORMAT_R8 && o->d.format != NVN_FORMAT_RG8 && o->d.target != NVN_TEXTURE_TARGET_BUFFER) {
-            o->d.width = 2346; static _Atomic unsigned kt; if (atomic_fetch_add(&kt, 1) < 40) LOG("宽改 纹理初始化 %dx%d -> 2346x%d 格式%#x 标志%#x", w0, h0, h0, (unsigned)o->d.format, (unsigned)o->d.flags);
-        }
+    if (wideq16_on() && o->d.width == 2346 && ((o->d.flags & NVN_TEXTURE_FLAGS_VIDEO_DECODE) || o->d.format == NVN_FORMAT_R8 || o->d.format == NVN_FORMAT_RG8)) {
+        o->d.width = 1920;   // 视频面：构建器里存的是放大后的宽，实际存储/解码仍是 1920（解码器按原宽写）
+        static _Atomic unsigned kt; if (atomic_fetch_add(&kt, 1) < 20) LOG("视频面 目标尺寸回到 1920（格式%#x 标志%#x）", (unsigned)o->d.format, (unsigned)o->d.flags);
     }
     nvn_tex_layout(&o->d, &o->L);
     o->mem = s->pool && s->pool->mem ? s->pool->mem + s->off : NULL;
@@ -5580,7 +5578,11 @@ NVN(nvnMultisampleStateGetSampleLocationsGridEnable, NVNboolean, const NVNmultis
 NVN(nvnBufferBuilderGetSize, size_t, const NVNbufferBuilder *b) { return (size_t)((const buf_builder_t *)b)->size; }
 NVN(nvnBufferBuilderGetMemoryOffset, ptrdiff_t, const NVNbufferBuilder *b) { return (ptrdiff_t)((const buf_builder_t *)b)->off; }
 NVN(nvnTextureBuilderGetTarget, NVNtextureTarget, const NVNtextureBuilder *b) { return (NVNtextureTarget)((const tex_builder_t *)b)->d.target; }
-NVN(nvnTextureBuilderGetWidth, int, const NVNtextureBuilder *b) { return (int)((const tex_builder_t *)b)->d.width; }
+NVN(nvnTextureBuilderGetWidth, int, const NVNtextureBuilder *b) {
+    const tex_builder_t *o = (const tex_builder_t *)b;
+    if (wideq16_on() && o->d.width == 2346 && ((o->d.flags & NVN_TEXTURE_FLAGS_VIDEO_DECODE) || o->d.format == NVN_FORMAT_R8 || o->d.format == NVN_FORMAT_RG8)) return 1920;
+    return (int)o->d.width;
+}
 NVN(nvnTextureBuilderGetHeight, int, const NVNtextureBuilder *b) { return (int)((const tex_builder_t *)b)->d.height; }
 NVN(nvnTextureBuilderGetDepth, int, const NVNtextureBuilder *b) { return (int)((const tex_builder_t *)b)->d.depth; }
 NVN(nvnTextureBuilderGetLevels, int, const NVNtextureBuilder *b) { return (int)((const tex_builder_t *)b)->d.levels; }
