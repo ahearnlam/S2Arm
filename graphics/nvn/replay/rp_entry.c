@@ -253,6 +253,17 @@ static nvn_hmap g_tex_live; static int g_tex_live_inited;
 static _Atomic uint64_t g_tex_init_n, g_tex_rel_n;
 void nvn_be_tex_init(const tex_t *t) {
     if (!t->serial) return;
+    if (nvn_plat_flag("texlog", 0)) {   // 调试：每次贴图初始化一行（序号 / 格式 / 尺寸 / flags / 池）——看字体图集有没有被创建
+        static _Atomic unsigned n;
+        if (atomic_fetch_add(&n, 1) < 3000) {
+            char b[230];
+            snprintf(b, sizeof b, "贴图创建 ser=%llu %ux%ux%u 级%u 采样%d 格式%#x 目标%d 标志%#x 池%#x 字节%#llx",
+                     (unsigned long long)t->serial, t->d.width, t->d.height, t->d.depth, t->d.levels, t->d.samples,
+                     (unsigned)t->d.format, (int)t->d.target, (unsigned)t->d.flags,
+                     t->pool ? (unsigned)t->pool->flags : 0u, (unsigned long long)t->L.size);
+            nvn_plat_log(NVN_PLAT_LOG_INFO, "tex", b);
+        }
+    }
     atomic_fetch_add(&g_tex_init_n, 1);
     pthread_mutex_lock(&g_mu);
     if (!g_tex_live_inited) { nvn_hm_init(&g_tex_live, 8); g_tex_live_inited = 1; }
