@@ -1,5 +1,6 @@
 #if defined(__ANDROID__) || defined(__OHOS__)
 #include <android/log.h>
+#include <sys/system_properties.h>
 #endif
 #include "runtime.h"
 #include "host_android.h"
@@ -251,6 +252,13 @@ static int run_common(const struct s2a_android_runtime_request *r,
         if (stall == 1) fprintf(stderr, "[s2a] 停帧救场标记 cpatch_stall_off 在：这款上次画面停住时关过帧率补丁，本局 60 帧 / 帧率补丁按关（S2A_FPS60=0）\n");
         else if (stall == 2) fprintf(stderr, "[s2a] 停帧救场标记 cpatch_stall_off 在，但启动环境已给 S2A_FPS60，按启动环境\n");
         else if (stall < 0) fprintf(stderr, "[s2a] 【红】停帧救场标记在，写 S2A_FPS60=0 失败（errno=%d），本局帧率补丁照清单\n", -stall);
+    }
+    {   // 调试：debug.s2a.widen=1 强制开满屏（只给试验包用；正式包不设这个属性就不生效）
+        char wv[PROP_VALUE_MAX] = {0};
+        if (__system_property_get("debug.s2a.widen", wv) > 0 && wv[0] == '1' && !getenv("S2A_WIDEN_CAPS")) {
+            setenv("S2A_WIDEN_CAPS", "1", 1);
+            fprintf(stderr, "[s2a] 调试：debug.s2a.widen=1 强制开满屏（S2A_WIDEN_CAPS=1）\n");
+        }
     }
     s2a_caps_apply(r->services.game_data_dir);
     s2a_game_defaults_apply(r->module_dir, r->services.game_data_dir);   // 逐款缺省：清单之后、未设才写（模块目录 = main.npdm / 随行表所在；清单目录判杠杆）
