@@ -584,6 +584,9 @@ NVN(nvnSamplerPoolGetSize, int, const NVNsamplerPool *sp) { return ((const dpool
 #define TB(b) ((tex_builder_t *)(b))
 static int wideq16_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WIDE_Q16") != NULL; return v; }
 static int wq_log_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_LOG") != NULL; return v; }
+static _Atomic int g_wq_video_seen;   // 本帧有视频面写入（解码/转换）→ 呈现按 16:9 居中
+static int wq_vidbox_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_VIDBOX") != NULL; return v; }
+static int tex_video_like(const tex_t *t) { return t && ((t->d.flags & NVN_TEXTURE_FLAGS_VIDEO_DECODE) || t->d.format == NVN_FORMAT_R8 || t->d.format == NVN_FORMAT_RG8); }
 static int wq_copy_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_COPY") != NULL; return v; }
 static int wq_flag(const char *env) { static int crop = -1, vp = -1, sc = -1; if (!strcmp(env, "DM_NVN_WQ_CROP")) { if (crop < 0) crop = getenv(env) != NULL; return crop; } if (!strcmp(env, "DM_NVN_WQ_VP")) { if (vp < 0) vp = getenv(env) != NULL; return vp; } if (sc < 0) sc = getenv(env) != NULL; return sc; }
 static int wq_crop_on(void) { return wq_flag("DM_NVN_WQ_CROP"); }
@@ -2559,7 +2562,7 @@ NVN(nvnCommandBufferClearDepthStencil, void, NVNcommandBuffer *c, float depth, u
 }
 NVN(nvnCommandBufferSetViewports, void, NVNcommandBuffer *c, int first, int n, const float *v) {
     if (n < 0 || first + n > 16) { LOG("【红】 SetViewports first=%d n=%d", first, n); return; }
-    if (wq_vp_on()) {   // 试验C2d：1920 宽的视口按 2346/1920 放宽（只动宽=1920 的整幅视口）
+    if (wq_vp_on() && !atomic_load(&g_wq_video_seen)) {   // 试验C2d：1920 宽的视口按 2346/1920 放宽（只动宽=1920 的整幅视口）；视频帧不动
         float *vv = (float *)v;   // h_nvnCommandBufferSetViewports 直接读调用方数组：先复制再放宽
         static float buf[64]; float *w = vv;
         if (n * 4 <= 64) { memcpy(buf, v, (size_t)n * 16); w = buf;
@@ -2575,7 +2578,7 @@ NVN(nvnCommandBufferSetViewports, void, NVNcommandBuffer *c, int first, int n, c
     for (int i = 0; i < n; i++) memcpy(r->v[i], v + 4 * i, 16);
 }
 NVN(nvnCommandBufferSetScissor, void, NVNcommandBuffer *c, int x, int y, int w, int h) {
-    if (wq_sc_on() && w == 1920) { static _Atomic unsigned ks; if (atomic_fetch_add(&ks, 1) < 20) LOG("宽改 剪裁 %dx%d -> 2346", w, h); w = 2346; }
+    if (wq_sc_on() && w == 1920 && !atomic_load(&g_wq_video_seen)) { static _Atomic unsigned ks; if (atomic_fetch_add(&ks, 1) < 20) LOG("宽改 剪裁 %dx%d -> 2346", w, h); w = 2346; }
     *REC(c, OP_SCISSOR, p_scissor) = (p_scissor){x, y, w, h};
 }
 NVN(nvnCommandBufferSetDepthRange, void, NVNcommandBuffer *c, float n, float f) { *REC(c, OP_DEPTH_RANGE, p_depth_range) = (p_depth_range){n, f}; }
@@ -2803,6 +2806,8 @@ NVN(nvnCommandBufferCopyBufferToTexture, void, NVNcommandBuffer *c, NVNbufferAdd
     p_copy_b2t *o = REC_SNAP(c, OP_COPY_B2T, p_copy_b2t, 1); o->src = GA(src); o->tex = tex_snap(o, SNAP_OFF(p_copy_b2t), 0, t, (uint64_t)__builtin_return_address(0)); copy_view(&o->view, &o->has_view, v); o->r = *r; o->flags = flags;
     o->row_stride = CB(c)->copy_row_stride; o->image_stride = CB(c)->copy_image_stride;
     if (o->tex) nvn_be_pool_gpu_written(o->tex->pool);
+    { const tex_t *tl = CTX(t); if (tex_video_like(tl)) { atomic_store(&g_wq_video_seen, 1);
+        if (wq_log_on()) { static _Atomic unsigned kv; if (atomic_fetch_add(&kv, 1) < 200) LOG("视频帧 解码写入 #%llu %ux%u 格式%#x 标志%#x 区域 %d,%d %dx%d", (unsigned long long)tl->serial, tl->d.width, tl->d.height, (unsigned)tl->d.format, (unsigned)tl->d.flags, r->xoffset, r->yoffset, r->width, r->height); } } }
 }
 NVN(nvnCommandBufferCopyTextureToBuffer, void, NVNcommandBuffer *c, const NVNtexture *t, const NVNtextureView *v, const NVNcopyRegion *r,
     NVNbufferAddress dst, int flags) {
@@ -2825,7 +2830,7 @@ NVN(nvnCommandBufferCopyTextureToTexture, void, NVNcommandBuffer *c, const NVNte
     const NVNtexture *d, const NVNtextureView *dv, const NVNcopyRegion *dr, int flags) {
     NVNcopyRegion sr2 = *sr, dr2 = *dr;
     { const tex_t *dl = CTX(d), *sl = CTX(s);
-      if (wq_copy_on()) {
+      if (wq_copy_on() && !atomic_load(&g_wq_video_seen)) {
           int ch = 0;
           if (dl && dr2.width == 1920 && dl->d.width == 2346) { dr2.width = 2346; ch = 1; }
           if (sl && sr2.width == 1920 && sl->d.width == 2346) { sr2.width = 2346; ch = 1; }
@@ -4561,6 +4566,11 @@ NVN(nvnQueuePresentTexture, void, NVNqueue *q, NVNwindow *w, int idx) {
     gfx_enter();
     uint64_t t0 = now_ns();
     int crop[4]; dm_vi_layer_crop(crop); if (!crop[2] || !crop[3]) memcpy(crop, o->crop, sizeof crop);   // 上屏区域 = 系统窗口裁切：游戏最后设的显示层裁切，没设就是窗口自己的
+    if (wq_vidbox_on() && atomic_load(&g_wq_video_seen)) {   // 视频帧：按 16:9 原比例居中呈现（宿主按裁剪区比例装屏）
+        crop[0] = 0; crop[1] = 0; crop[2] = 1920; crop[3] = 1080;
+        static _Atomic unsigned kvb; if (atomic_fetch_add(&kvb, 1) < 5) LOG("视频帧 呈现 1920x1080 居中（窗贴图 %ux%u）", o->ntex > 0 && o->tex[0] ? CTX(o->tex[0])->d.width : 0, o->ntex > 0 && o->tex[0] ? CTX(o->tex[0])->d.height : 0);
+    }
+    atomic_store(&g_wq_video_seen, 0);
     if (idx >= 0 && idx < o->ntex && idx < 4) {
         xq_lock();
         if (dm_gfx_session_stopping()) { pthread_mutex_unlock(&g_sub_mu); gfx_leave(); return; }
