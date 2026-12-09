@@ -582,6 +582,7 @@ NVN(nvnSamplerPoolGetSize, int, const NVNsamplerPool *sp) { return ((const dpool
 
 // ---------- Textures ----------
 #define TB(b) ((tex_builder_t *)(b))
+static int wideq16_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WIDE_Q16") != NULL; return v; }
 static int dims_probe_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_DIMS") != NULL; return v; }   // 调试（debug.s2a.dims）：记录尺寸设定点
 extern uint64_t g_s2a_dbg_guest_lr;
 static void dbg_guest_pc(char *out, size_t n) { uint64_t g = g_s2a_dbg_guest_lr; module_t *m = module_of((void *)g); snprintf(out, n, "%s+%#llx", m ? m->name : "?", m ? (unsigned long long)(g - (uint64_t)m->base) : (unsigned long long)g); }
@@ -611,6 +612,7 @@ NVN(nvnTextureBuilderSetDevice, void, NVNtextureBuilder *b, NVNdevice *d) { TB(b
 NVN(nvnTextureBuilderSetFlags, void, NVNtextureBuilder *b, int f) { TB(b)->d.flags = f; }
 NVN(nvnTextureBuilderSetTarget, void, NVNtextureBuilder *b, NVNtextureTarget t) { TB(b)->d.target = t; }
 NVN(nvnTextureBuilderSetWidth, void, NVNtextureBuilder *b, int v) {
+    if (wideq16_on() && v == 1920) { static _Atomic unsigned kq; if (atomic_fetch_add(&kq, 1) < 40) LOG("宽改 1920 -> 2346（构建器宽度）"); v = 2346; }
     if (dims_probe_on()) { static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) < 300) {
         uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra); char gb[64]; dbg_guest_pc(gb, sizeof gb);
         LOG("贴图尺寸 W=%d 客体=%s 桩=%s+%#llx", v, gb, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra);
@@ -5522,17 +5524,7 @@ NVN(nvnMultisampleStateGetSampleLocationsGridEnable, NVNboolean, const NVNmultis
 NVN(nvnBufferBuilderGetSize, size_t, const NVNbufferBuilder *b) { return (size_t)((const buf_builder_t *)b)->size; }
 NVN(nvnBufferBuilderGetMemoryOffset, ptrdiff_t, const NVNbufferBuilder *b) { return (ptrdiff_t)((const buf_builder_t *)b)->off; }
 NVN(nvnTextureBuilderGetTarget, NVNtextureTarget, const NVNtextureBuilder *b) { return (NVNtextureTarget)((const tex_builder_t *)b)->d.target; }
-static int wideq16_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WIDE_Q16") != NULL; return v; }
-NVN(nvnTextureBuilderGetWidth, int, const NVNtextureBuilder *b) {
-    const tex_builder_t *o = (const tex_builder_t *)b;
-    const int w = (int)o->d.width, h = (int)o->d.height;
-    if (wideq16_on() && w > 0 && h > 0 && (long long)w * 9 == (long long)h * 16) {   // 16:9 构建器：宽度按 2346/1920 放大（C2 实验）
-        const int s = (int)(((long long)w * 2346 + 960) / 1920);
-        static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) < 40) LOG("宽查询 16:9 %dx%d -> %d", w, h, s);
-        return s;
-    }
-    return w;
-}
+NVN(nvnTextureBuilderGetWidth, int, const NVNtextureBuilder *b) { return (int)((const tex_builder_t *)b)->d.width; }
 NVN(nvnTextureBuilderGetHeight, int, const NVNtextureBuilder *b) { return (int)((const tex_builder_t *)b)->d.height; }
 NVN(nvnTextureBuilderGetDepth, int, const NVNtextureBuilder *b) { return (int)((const tex_builder_t *)b)->d.depth; }
 NVN(nvnTextureBuilderGetLevels, int, const NVNtextureBuilder *b) { return (int)((const tex_builder_t *)b)->d.levels; }
