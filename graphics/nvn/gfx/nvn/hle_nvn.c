@@ -2547,11 +2547,25 @@ NVN(nvnCommandBufferClearDepthStencil, void, NVNcommandBuffer *c, float depth, u
 }
 NVN(nvnCommandBufferSetViewports, void, NVNcommandBuffer *c, int first, int n, const float *v) {
     if (n < 0 || first + n > 16) { LOG("【红】 SetViewports first=%d n=%d", first, n); return; }
+    if (wideq16_on()) {   // 试验C2d：1920 宽的视口按 2346/1920 放宽（只动宽=1920 的整幅视口）
+        float *vv = (float *)v;   // h_nvnCommandBufferSetViewports 直接读调用方数组：先复制再放宽
+        static float buf[64]; float *w = vv;
+        if (n * 4 <= 64) { memcpy(buf, v, (size_t)n * 16); w = buf;
+            for (int i = 0; i < n; i++) if (fabsf(w[4 * i + 2] - 1920.0f) < 0.5f) {
+                static _Atomic unsigned kv; if (atomic_fetch_add(&kv, 1) < 20) LOG("宽改 视口 %gx%g -> 2346", (double)w[4 * i + 2], (double)w[4 * i + 3]);
+                w[4 * i + 2] = 2346.0f;
+            }
+            v = buf;
+        }
+    }
     // 按实际个数录（同 RECN 上方说明）：定长 400 字节时 Mario Tennis Aces 每画一次设一次视口，1 MB 命令内存用满后回调游戏，而那块缓冲没注册溢出处理 → 跳空指针（11-01）
     p_viewports *r = RECN(c, OP_VIEWPORTS, p_viewports, v, n); r->first = first; r->n = n;
     for (int i = 0; i < n; i++) memcpy(r->v[i], v + 4 * i, 16);
 }
-NVN(nvnCommandBufferSetScissor, void, NVNcommandBuffer *c, int x, int y, int w, int h) { *REC(c, OP_SCISSOR, p_scissor) = (p_scissor){x, y, w, h}; }
+NVN(nvnCommandBufferSetScissor, void, NVNcommandBuffer *c, int x, int y, int w, int h) {
+    if (wideq16_on() && w == 1920) { static _Atomic unsigned ks; if (atomic_fetch_add(&ks, 1) < 20) LOG("宽改 剪裁 %dx%d -> 2346", w, h); w = 2346; }
+    *REC(c, OP_SCISSOR, p_scissor) = (p_scissor){x, y, w, h};
+}
 NVN(nvnCommandBufferSetDepthRange, void, NVNcommandBuffer *c, float n, float f) { *REC(c, OP_DEPTH_RANGE, p_depth_range) = (p_depth_range){n, f}; }
 NVN(nvnCommandBufferBindProgram, void, NVNcommandBuffer *c, const NVNprogram *p, int stages) {
     // 只录程序身份（见 nvn_obj.h p_bind_program_id）；程序内容与键按序号进快照表（prog_snap_put），回放用 bind_program_rec 还原
