@@ -55,6 +55,7 @@
 #include <mach-o/getsect.h>
 #include <mach-o/ldsyms.h>
 #if defined(__ANDROID__) || defined(__OHOS__)
+#include <sys/uio.h>   // 调试读客体栈：process_vm_readv
 #include "s2a_vp_alias.h"
 #include "../runtime/vm/backing.h"
 // svc_mem.c 的锁序断言与背板引用入口（只在 Android 有定义）。
@@ -618,6 +619,16 @@ static int dims_probe_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NV
 extern uint64_t g_s2a_dbg_guest_lr;
 static void dbg_guest_pc(char *out, size_t n) { uint64_t g = g_s2a_dbg_guest_lr; module_t *m = module_of((void *)g); snprintf(out, n, "%s+%#llx", m ? m->name : "?", m ? (unsigned long long)(g - (uint64_t)m->base) : (unsigned long long)g); }
 extern uint64_t g_s2a_dbg_guest_sp;
+// 调试：安全读（读不到只回错，不把进程带崩；同 rp_cpu_peek 口径）
+static int wq_safe_read(void *dst, uintptr_t src, size_t n) {
+#if defined(__ANDROID__) || defined(__OHOS__)
+    struct iovec local = {dst, n}, remote = {(void *)src, n};
+    return process_vm_readv(getpid(), &local, 1, &remote, 1, 0) == (ssize_t)n;
+#else
+    vm_size_t got = 0;
+    return vm_read_overwrite(mach_task_self(), (vm_address_t)src, (vm_size_t)n, (vm_address_t)dst, &got) == KERN_SUCCESS && got == n;
+#endif
+}
 static void dbg_guest_chain(const char *tag, int v) {   // 调试：扫客体栈里落回同一模块、且前一条是 BL 的返回地址（还原调用链）
     module_t *m = module_of((void *)g_s2a_dbg_guest_lr); uint64_t sp = g_s2a_dbg_guest_sp;
     if (!m || !sp) { LOG("%s %d 客体=? 无栈读数", tag, v); return; }
@@ -625,9 +636,11 @@ static void dbg_guest_chain(const char *tag, int v) {   // 调试：扫客体栈
     char b[600]; int o = snprintf(b, sizeof b, "%s %d 客体=%s+%#llx 栈链:", tag, v, m->name, (unsigned long long)(g_s2a_dbg_guest_lr - base));
     int shown = 0; uint64_t last = 0;
     for (uint64_t p = sp & ~7ull; p < sp + (96u << 10) && o < (int)sizeof b - 40; p += 8) {
-        uint64_t x; memcpy(&x, (const void *)(uintptr_t)p, 8);
+        uint64_t x;
+        if (!wq_safe_read(&x, (uintptr_t)p, 8)) continue;
         if (x < base + 8 || x >= base + size) continue;
-        uint32_t ins; memcpy(&ins, (const void *)(uintptr_t)(x - 4), 4);
+        uint32_t ins;
+        if (!wq_safe_read(&ins, (uintptr_t)(x - 4), 4)) continue;
         if ((ins & 0xFC000000u) != 0x94000000u) continue;
         if (x == last) continue; last = x;
         o += snprintf(b + o, sizeof b - o, " %s+%#llx", m->name, (unsigned long long)(x - base));
