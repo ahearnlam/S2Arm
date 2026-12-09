@@ -5491,6 +5491,7 @@ NVN(nvnSamplerCompare, NVNboolean, const NVNsampler *a, const NVNsampler *b) {
 
 // Texture builder / texture / view
 NVN(nvnTextureBuilderSetSize2D, void, NVNtextureBuilder *b, int w, int h) {
+    if (wideq16_on() && w == 1920 && h == 1080) { w = 2346; static _Atomic unsigned k2; if (atomic_fetch_add(&k2, 1) < 20) LOG("宽改 Size2D 1920x1080 -> 2346x1080"); }
     if (dims_probe_on()) { static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) < 300) {
         uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra); char gb[64]; dbg_guest_pc(gb, sizeof gb);
         LOG("贴图尺寸 2D %dx%d 客体=%s 桩=%s+%#llx", w, h, gb, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra); } }
