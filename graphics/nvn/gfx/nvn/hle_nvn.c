@@ -618,7 +618,6 @@ NVN(nvnTextureBuilderSetDevice, void, NVNtextureBuilder *b, NVNdevice *d) { TB(b
 NVN(nvnTextureBuilderSetFlags, void, NVNtextureBuilder *b, int f) { TB(b)->d.flags = f; }
 NVN(nvnTextureBuilderSetTarget, void, NVNtextureBuilder *b, NVNtextureTarget t) { TB(b)->d.target = t; }
 NVN(nvnTextureBuilderSetWidth, void, NVNtextureBuilder *b, int v) {
-    if (wideq16_on() && v == 1920) { static _Atomic unsigned kq; if (atomic_fetch_add(&kq, 1) < 40) LOG("宽改 1920 -> 2346（构建器宽度）"); v = 2346; }
     if (dims_probe_on()) { static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) < 300) {
         uint64_t ra = (uint64_t)__builtin_return_address(0); module_t *m = module_of((void *)ra); char gb[64]; dbg_guest_pc(gb, sizeof gb);
         LOG("贴图尺寸 W=%d 客体=%s 桩=%s+%#llx", v, gb, m ? m->name : "?", m ? (unsigned long long)(ra - (uint64_t)m->base) : (unsigned long long)ra);
@@ -860,6 +859,12 @@ NVN(nvnTextureInitialize, NVNboolean, NVNtexture *t, const NVNtextureBuilder *b)
     memset(o, 0, sizeof *o);
     o->magic = MAGIC('T', 'E', 'X', 0); o->d = s->d; o->pool = s->pool; o->off = s->off;
     o->has_layout = s->has_layout; memcpy(o->layout, s->layout, 8); o->set_swz = s->set_swz; o->stencil = s->stencil; o->swz = s->swz;
+    if (wideq16_on()) {   // C2h：16:9 纹理初始化时放宽宽度，视频解码面除外（解码器按原宽写，放大就花屏）
+        const int w0 = (int)o->d.width, h0 = (int)o->d.height;
+        if (w0 > 0 && h0 > 0 && (long long)w0 * 9 == (long long)h0 * 16 && !(o->d.flags & NVN_TEXTURE_FLAGS_VIDEO_DECODE) && o->d.target != NVN_TEXTURE_TARGET_BUFFER) {
+            o->d.width = 2346; static _Atomic unsigned kt; if (atomic_fetch_add(&kt, 1) < 20) LOG("宽改 纹理初始化 %dx%d -> 2346x%d", w0, h0, h0);
+        }
+    }
     nvn_tex_layout(&o->d, &o->L);
     o->mem = s->pool && s->pool->mem ? s->pool->mem + s->off : NULL;
     o->serial = nvn_new_serial(); nvn_be_tex_init(o);
