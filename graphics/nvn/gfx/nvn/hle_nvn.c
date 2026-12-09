@@ -596,6 +596,19 @@ static int wq_crop_on(void) { return wq_flag("DM_NVN_WQ_CROP"); }
 static int wq_vp_on(void) { return wq_flag("DM_NVN_WQ_VP"); }
 static int wq_sc_on(void) { return wq_flag("DM_NVN_WQ_SC"); }
 static int wq_ui_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_UI") != NULL; return v; }
+static int wq_ui2_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_UI2") != NULL; return v; }   // 候选B：窗口目标的所有视口横向 ×2346/1920（锚左，1600 视口 -> 1955）
+static int wq_ui3_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_WQ_UI3") != NULL; return v; }   // 候选C：窗口目标的 1600 宽视口按画布铺满 2346x1080
+static _Atomic float g_wq_vp_cur[4]; static _Atomic uint64_t g_wq_prog_cur;   // 逐笔日志用：最近一次视口（变换后）与绑定程序序号
+static void wq_draw_log(void) {
+    if (!wq_log_on()) return;
+    static struct { int x, y, w, h, tw, th; uint64_t pg; } seen[256]; static int nseen;
+    int x = (int)(atomic_load(&g_wq_vp_cur[0]) + (atomic_load(&g_wq_vp_cur[0]) < 0 ? -0.5f : 0.5f)), y = (int)(atomic_load(&g_wq_vp_cur[1]) + (atomic_load(&g_wq_vp_cur[1]) < 0 ? -0.5f : 0.5f));
+    int w = (int)(atomic_load(&g_wq_vp_cur[2]) + 0.5f), h = (int)(atomic_load(&g_wq_vp_cur[3]) + 0.5f);
+    int tw = atomic_load(&g_wq_rt_w), th = atomic_load(&g_wq_rt_h); uint64_t pg = atomic_load(&g_wq_prog_cur);
+    for (int k = 0; k < nseen; k++) if (seen[k].x == x && seen[k].y == y && seen[k].w == w && seen[k].h == h && seen[k].tw == tw && seen[k].th == th && seen[k].pg == pg) return;
+    if (nseen < 256) { seen[nseen].x = x; seen[nseen].y = y; seen[nseen].w = w; seen[nseen].h = h; seen[nseen].tw = tw; seen[nseen].th = th; seen[nseen].pg = pg; nseen++;
+        LOG("画笔 视口 %d,%d %dx%d 目标 %dx%d 程序 #%llu", x, y, w, h, tw, th, (unsigned long long)pg); }
+}
 static int dims_probe_on(void) { static int v = -1; if (v < 0) v = getenv("DM_NVN_DIMS") != NULL; return v; }   // 调试（debug.s2a.dims）：记录尺寸设定点
 extern uint64_t g_s2a_dbg_guest_lr;
 static void dbg_guest_pc(char *out, size_t n) { uint64_t g = g_s2a_dbg_guest_lr; module_t *m = module_of((void *)g); snprintf(out, n, "%s+%#llx", m ? m->name : "?", m ? (unsigned long long)(g - (uint64_t)m->base) : (unsigned long long)g); }
@@ -2504,8 +2517,9 @@ static void *rec(NVNcommandBuffer *c, uint32_t op, size_t payload) {
 //   （上游参考实现同样处理：Ryujinx.Graphics.Vulkan EnumConversion Polygon → TriangleFan）；扇形之后各条路径（展开、间接转换）照旧。
 //   #635：0100F43008C44000 Mac 局 16 笔「primitive type 9 not implemented」整笔丢掉（曾被当成曲面细分，日志里 hull / domain 都是「-」）
 static void prim_quad_strip(int32_t *prim, int32_t *count) { if (*prim == 8) { *prim = 5; if (*count > 0) *count &= ~1; } else if (*prim == 9) *prim = 6; }
-static void rec_draw(NVNcommandBuffer *c, p_draw d) { prim_quad_strip(&d.prim, &d.count); size_t n = d.ind || d.mdi_cnt || d.tfc ? sizeof d : offsetof(p_draw, ind); memcpy(rec(c, OP_DRAW, n), &d, n); }
+static void rec_draw(NVNcommandBuffer *c, p_draw d) { wq_draw_log(); prim_quad_strip(&d.prim, &d.count); size_t n = d.ind || d.mdi_cnt || d.tfc ? sizeof d : offsetof(p_draw, ind); memcpy(rec(c, OP_DRAW, n), &d, n); }
 static void rec_draw_idx(NVNcommandBuffer *c, p_draw_idx d) {
+    wq_draw_log();
     prim_quad_strip(&d.prim, &d.count);
     if (!d.ind && !d.mdi_cnt && d.instances == 1 && !d.base_instance) {
         p_draw_idx_single s = {d.prim, d.itype, d.count, d.base_vertex, d.ibuf};
@@ -2576,16 +2590,25 @@ NVN(nvnCommandBufferSetViewports, void, NVNcommandBuffer *c, int first, int n, c
                 LOG("视口原值 %g,%g %gx%g 目标 %dx%d", (double)x, (double)y, (double)ww, (double)hh, tw, th); }
         }
     }
-    if (wq_vp_on() || wq_ui_on()) {
+    if (wq_vp_on() || wq_ui_on() || wq_ui2_on() || wq_ui3_on()) {
         float *vv = (float *)v;   // h_nvnCommandBufferSetViewports 直接读调用方数组：先复制再放宽
         static float buf[64]; float *w = vv;
         if (n * 4 <= 64) { memcpy(buf, v, (size_t)n * 16); w = buf; int ch = 0;
+            int tw = atomic_load(&g_wq_rt_w);
             for (int i = 0; i < n; i++) {
                 float vw = w[4 * i + 2], vh = w[4 * i + 3];
-                if (wq_ui_on() && fabsf(vw - 1600.0f) < 0.5f && fabsf(vh - 896.0f) < 0.5f && atomic_load(&g_wq_rt_w) >= 2340) {   // TotK 界面层 1600x896 画到窗口：按画布铺满 2346x1080（横 1.46625 / 纵 1.20536，与场景 1.833/1.5 同一横纵比）
-                    static _Atomic unsigned ku; if (atomic_fetch_add(&ku, 1) < 8) LOG("宽改 界面视口 %g,%g %gx%g 目标%d -> 铺满 2346x1080", (double)w[4 * i], (double)w[4 * i + 1], (double)vw, (double)vh, atomic_load(&g_wq_rt_w));
+                if (wq_ui3_on() && tw >= 2340 && fabsf(vw - 1600.0f) < 0.5f) {   // 候选C：窗口目标的 1600 宽界面视口按画布铺满 2346x1080
+                    static _Atomic unsigned k3; if (atomic_fetch_add(&k3, 1) < 8) LOG("宽改C 视口 %g,%g %gx%g 目标%d -> 铺满", (double)w[4 * i], (double)w[4 * i + 1], (double)vw, (double)vh, tw);
+                    w[4 * i] = w[4 * i] * (2346.0f / 1600.0f); w[4 * i + 2] = vw * (2346.0f / 1600.0f);
+                    if (vh > 800.0f && vh < 1000.0f) { w[4 * i + 1] = w[4 * i + 1] * (1080.0f / vh); w[4 * i + 3] = 1080.0f; }
+                    ch = 1;
+                } else if (wq_ui_on() && fabsf(vw - 1600.0f) < 0.5f && fabsf(vh - 896.0f) < 0.5f && tw >= 2340) {   // 候选A：精确 1600x896 画到窗口 -> 铺满 2346x1080
+                    static _Atomic unsigned ku; if (atomic_fetch_add(&ku, 1) < 8) LOG("宽改A 视口 %g,%g %gx%g 目标%d -> 铺满", (double)w[4 * i], (double)w[4 * i + 1], (double)vw, (double)vh, tw);
                     w[4 * i] = w[4 * i] * (2346.0f / 1600.0f); w[4 * i + 1] = w[4 * i + 1] * (1080.0f / 896.0f);
                     w[4 * i + 2] = vw * (2346.0f / 1600.0f); w[4 * i + 3] = vh * (1080.0f / 896.0f); ch = 1;
+                } else if (wq_ui2_on() && tw >= 2340) {   // 候选B：窗口目标的任意视口横向 ×2346/1920（1920 -> 2346、1600 -> 1955）
+                    static _Atomic unsigned k2; if (atomic_fetch_add(&k2, 1) < 8) LOG("宽改B 视口 %g,%g %gx%g 目标%d -> 横 %.1f", (double)w[4 * i], (double)w[4 * i + 1], (double)vw, (double)vh, tw, (double)(vw * (2346.0f / 1920.0f)));
+                    w[4 * i] = w[4 * i] * (2346.0f / 1920.0f); w[4 * i + 2] = vw * (2346.0f / 1920.0f); ch = 1;
                 } else if (wq_vp_on() && !(wq_vidskip_on() && atomic_load(&g_wq_video_seen)) && fabsf(vw - 1920.0f) < 0.5f) {   // 1920 宽的整幅视口按 2346 放宽；视频帧不动
                     static _Atomic unsigned kv; if (atomic_fetch_add(&kv, 1) < 20) LOG("宽改 视口 %gx%g -> 2346", (double)vw, (double)vh);
                     w[4 * i + 2] = 2346.0f; ch = 1;
@@ -2593,6 +2616,8 @@ NVN(nvnCommandBufferSetViewports, void, NVNcommandBuffer *c, int first, int n, c
             }
             if (ch) v = buf;
         }
+        { const float *q = v; float a0 = n > 0 ? q[0] : 0, a1 = n > 0 ? q[1] : 0, a2 = n > 0 ? q[2] : 0, a3 = n > 0 ? q[3] : 0;
+          atomic_store(&g_wq_vp_cur[0], a0); atomic_store(&g_wq_vp_cur[1], a1); atomic_store(&g_wq_vp_cur[2], a2); atomic_store(&g_wq_vp_cur[3], a3); }
     }
     // 按实际个数录（同 RECN 上方说明）：定长 400 字节时 Mario Tennis Aces 每画一次设一次视口，1 MB 命令内存用满后回调游戏，而那块缓冲没注册溢出处理 → 跳空指针（11-01）
     p_viewports *r = RECN(c, OP_VIEWPORTS, p_viewports, v, n); r->first = first; r->n = n;
@@ -2606,11 +2631,19 @@ NVN(nvnCommandBufferSetScissor, void, NVNcommandBuffer *c, int x, int y, int w, 
         if (!dup && nseen < 64) { seen[nseen].x = x; seen[nseen].y = y; seen[nseen].w = w; seen[nseen].h = h; seen[nseen].tw = tw; seen[nseen].th = th; nseen++;
             LOG("剪裁原值 %d,%d %dx%d 目标 %dx%d", x, y, w, h, tw, th); }
     }
-    if (wq_ui_on() && atomic_load(&g_wq_rt_w) >= 2340 && x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 1601 && y + h <= 897) {   // 界面剪裁（落在 1600x896 画布内）跟着界面视口一起铺满
-        static _Atomic unsigned ku; if (atomic_fetch_add(&ku, 1) < 8) LOG("宽改 界面剪裁 %d,%d %dx%d -> 铺满", x, y, w, h);
-        int nx = (int)((float)x * (2346.0f / 1600.0f) + 0.5f), ny = (int)((float)y * (1080.0f / 896.0f) + 0.5f);
-        int nw = (int)((float)w * (2346.0f / 1600.0f) + 0.5f), nh = (int)((float)h * (1080.0f / 896.0f) + 0.5f);
-        x = nx; y = ny; w = nw; h = nh;
+    int tw_sc = atomic_load(&g_wq_rt_w);
+    if (wq_ui3_on() && tw_sc >= 2340 && w == 1600) {   // 候选C：1600 宽界面剪裁跟着铺满
+        static _Atomic unsigned k3; if (atomic_fetch_add(&k3, 1) < 8) LOG("宽改C 剪裁 %d,%d %dx%d -> 铺满", x, y, w, h);
+        int ny = (h > 800 && h < 1000) ? (int)((float)y * (1080.0f / (float)h) + 0.5f) : y;
+        int nh = (h > 800 && h < 1000) ? 1080 : h;
+        x = (int)((float)x * (2346.0f / 1600.0f) + 0.5f); w = (int)((float)w * (2346.0f / 1600.0f) + 0.5f); y = ny; h = nh;
+    } else if (wq_ui_on() && tw_sc >= 2340 && w == 1600 && h == 896) {   // 候选A：精确 1600x896
+        static _Atomic unsigned ku; if (atomic_fetch_add(&ku, 1) < 8) LOG("宽改A 剪裁 %d,%d %dx%d -> 铺满", x, y, w, h);
+        x = (int)((float)x * (2346.0f / 1600.0f) + 0.5f); y = (int)((float)y * (1080.0f / 896.0f) + 0.5f);
+        w = (int)((float)w * (2346.0f / 1600.0f) + 0.5f); h = (int)((float)h * (1080.0f / 896.0f) + 0.5f);
+    } else if (wq_ui2_on() && tw_sc >= 2340) {   // 候选B：横向 ×2346/1920
+        static _Atomic unsigned k2; if (atomic_fetch_add(&k2, 1) < 8) LOG("宽改B 剪裁 %d,%d %dx%d -> 横放", x, y, w, h);
+        x = (int)((float)x * (2346.0f / 1920.0f) + 0.5f); w = (int)((float)w * (2346.0f / 1920.0f) + 0.5f);
     } else if (wq_sc_on() && w == 1920 && !(wq_vidskip_on() && atomic_load(&g_wq_video_seen))) {
         static _Atomic unsigned ks; if (atomic_fetch_add(&ks, 1) < 20) LOG("宽改 剪裁 %dx%d -> 2346", w, h); w = 2346;
     }
@@ -2620,6 +2653,7 @@ NVN(nvnCommandBufferSetDepthRange, void, NVNcommandBuffer *c, float n, float f) 
 NVN(nvnCommandBufferBindProgram, void, NVNcommandBuffer *c, const NVNprogram *p, int stages) {
     // 只录程序身份（见 nvn_obj.h p_bind_program_id）；程序内容与键按序号进快照表（prog_snap_put），回放用 bind_program_rec 还原
     const prog_t *o = (const prog_t *)p;
+    atomic_store(&g_wq_prog_cur, o ? (uint64_t)o->serial : 0);
     stages = nvn2_stage_bits(stages);   // NVN2 任务 / 网格位 0x40 / 0x80 → 宿主阶段 3 / 4 的位（nvn2_cmd.h）
     *REC(c, OP_BIND_PROGRAM, p_bind_program_id) = (p_bind_program_id){o, o ? o->serial : 0, stages, 0};
     if (!o) return;
