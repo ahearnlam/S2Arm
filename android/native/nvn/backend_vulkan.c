@@ -107,8 +107,8 @@ static void pd_clear(VkCommandBuffer cb) { const int i = pd_slot(cb); if (i >= 0
 static PFN_vkVoidFunction nvn_vk_dev_fn(VkDevice dev, const char *name) {
     PFN_vkVoidFunction f = vkGetDeviceProcAddr(dev, name);
     char b[160];
-    if (!f) { snprintf(b, sizeof b, "%sKHR", name); f = vkGetDeviceProcAddr(dev, b); }
-    if (!f) { snprintf(b, sizeof b, "%sEXT", name); f = vkGetDeviceProcAddr(dev, b); }
+    if (!f) { snprintf(b, sizeof b, "%.150sKHR", name); f = vkGetDeviceProcAddr(dev, b); }
+    if (!f) { snprintf(b, sizeof b, "%.150sEXT", name); f = vkGetDeviceProcAddr(dev, b); }
     return f;
 }
 #include "nvn_vk_dq.inc"   // 两级回放：从这里往下 vkCmd* 等名字走它的包装（调试开关 nvk_dq，缺省开）

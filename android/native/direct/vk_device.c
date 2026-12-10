@@ -31,8 +31,8 @@
 static PFN_vkVoidFunction vk_dev_fn(VkDevice dev, const char *name) {
     PFN_vkVoidFunction f = vkGetDeviceProcAddr(dev, name);
     char b[160];
-    if (!f) { snprintf(b, sizeof b, "%sKHR", name); f = vkGetDeviceProcAddr(dev, b); }
-    if (!f) { snprintf(b, sizeof b, "%sEXT", name); f = vkGetDeviceProcAddr(dev, b); }
+    if (!f) { snprintf(b, sizeof b, "%.150sKHR", name); f = vkGetDeviceProcAddr(dev, b); }
+    if (!f) { snprintf(b, sizeof b, "%.150sEXT", name); f = vkGetDeviceProcAddr(dev, b); }
     return f;
 }
 
