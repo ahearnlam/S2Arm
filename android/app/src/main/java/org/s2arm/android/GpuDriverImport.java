@@ -56,6 +56,15 @@ final class GpuDriverImport {
 
     static File privateRoot(Context context) { return new File(context.getFilesDir(), DIR); }
 
+    /** 当前选择的驱动命中已知坏版本 → 版本标签；没选 / 没命中 = null。运行时审计用：只记日志，不拦开局。 */
+    static String knownBadSelected(Context context) {
+        String name = current(context);
+        if (name == null) return null;
+        File dir = name.startsWith("/") ? new File(name) : new File(privateRoot(context), name);
+        File root = driverRoot(dir);
+        return root == null ? null : knownBad(root);
+    }
+
     static File externalRoot(Context context) {
         File external = context.getExternalFilesDir(null);
         return external == null ? null : new File(external, DIR);
