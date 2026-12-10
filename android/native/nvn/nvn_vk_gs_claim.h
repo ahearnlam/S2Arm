@@ -88,10 +88,14 @@ static int gsc_claim_pass(const uint32_t *w, size_t nw, uint32_t binding, const 
     if (first_annot > first_fn) first_annot = first_fn;
     if (prim_var && (!p_in_i32 || ty[prim_var] != p_in_i32)) GSC_FAIL("a PrimitiveId input that is not a 32-bit int");
     uint32_t mk_bool = t_bool ? 0 : nb++, mk_i32 = t_i32 ? 0 : nb++;
-    if (!t_bool) t_bool = mk_bool; if (!t_i32) t_i32 = mk_i32;
+    if (!t_bool) t_bool = mk_bool;
+    if (!t_i32) t_i32 = mk_i32;
     uint32_t mk_pin = (p_in_i32 && !mk_i32) ? 0 : nb++, mk_ppb = (p_priv_bool && !mk_bool) ? 0 : nb++, mk_pu = p_uni_u32 ? 0 : nb++;
-    if (mk_pin) p_in_i32 = mk_pin; if (mk_ppb) p_priv_bool = mk_ppb; if (mk_pu) p_uni_u32 = mk_pu;
-    uint32_t mk_prim = prim_var ? 0 : nb++; if (!prim_var) prim_var = mk_prim;
+    if (mk_pin) p_in_i32 = mk_pin;
+    if (mk_ppb) p_priv_bool = mk_ppb;
+    if (mk_pu) p_uni_u32 = mk_pu;
+    uint32_t mk_prim = prim_var ? 0 : nb++;
+    if (!prim_var) prim_var = mk_prim;
     uint32_t rta = nb++, st = nb++, pst = nb++, cvar = nb++, c0 = nb++, c1 = nb++, gvar = nb++;
     if (!gsc_put_n(o, w, 5)) GSC_FAIL("out of memory");
     uint32_t cur = 0, cur_orig = 0; int in_fn = 0, in_main_entry = 0;

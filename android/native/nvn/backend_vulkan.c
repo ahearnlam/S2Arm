@@ -5910,7 +5910,7 @@ nvn_gpu_rc nvn_gpu_shader_load(const nvn_gpu_shader_src *s, nvn_gpu_shader *out,
             } else if (gc_n < 0) {
                 static unsigned gc_said;
                 if (!__atomic_fetch_add(&gc_said, 1, __ATOMIC_RELAXED)) {
-                    char line[220]; snprintf(line, sizeof line, "【红】GS 写认领改写失败（%s）：原样交驱动，Adreno 上这类写会重复", gc_why);
+                    char line[320]; snprintf(line, sizeof line, "【红】GS 写认领改写失败（%.200s）：原样交驱动，Adreno 上这类写会重复", gc_why);
                     nvn_plat_log(NVN_PLAT_LOG_RED, "gpu", line);
                 }
             }
