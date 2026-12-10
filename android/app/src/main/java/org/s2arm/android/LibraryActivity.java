@@ -68,6 +68,7 @@ public final class LibraryActivity extends Activity {
     private Button modsZip, modsFolder;
     private Button driverImport, driverClear;
     private TextView driverStatus;
+    private Button readinessButton;
     private LinearLayout modsList;
     private LinearLayout stallRow;   // 停帧救场关掉的帧率补丁：有标记才显示（StallOff）
     // Bundle name waiting for the system file picker (kept across activity recreation).
@@ -214,6 +215,11 @@ public final class LibraryActivity extends Activity {
         Button exportButton = new Button(this); exportButton.setText(R.string.report_problem);
         exportButton.setOnClickListener(v -> ReportDialog.show(this, () -> exportDiagnostics(exportButton, false), () -> exportDiagnostics(exportButton, true)));
         appSection.addView(exportButton);
+        // GPU 就绪检查：读原生写的 files/devprofile/*.json（GPU/驱动身份、Vulkan 扩展与特性、内存、子组）与
+        //   files/capprobe 判定，整理成一页可复制的报告（Peanuts 的 readiness 同一思路）。
+        readinessButton = new Button(this); readinessButton.setText(R.string.gpu_readiness_open);
+        readinessButton.setOnClickListener(v -> showReadiness());
+        appSection.addView(readinessButton);
         // 第三方 Vulkan 驱动（Turnip 等）：玩家入口。原生读 <externalFilesDir>/gpu_drivers/selected.txt，下次起局生效。
         driverImport = new Button(this); driverImport.setText(R.string.gpu_driver_import);
         driverImport.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
@@ -245,6 +251,12 @@ public final class LibraryActivity extends Activity {
                     android.widget.Toast.makeText(this, driverMessage(result), android.widget.Toast.LENGTH_LONG).show();
                 });
             }, "s2a-gpu-driver-cli").start();
+        }
+        // 调试入口：am start -n <pkg>/.LibraryActivity --es s2arm.debug_gpu_readiness true（把报告打进 logcat）
+        if (DebugGate.open() && getIntent().getBooleanExtra("s2arm.debug_gpu_readiness", false)) {
+            GpuReadiness.Report report = GpuReadiness.build(this);
+            for (String line : GpuReadiness.text(report).split("\n"))
+                android.util.Log.i("S2Arm", "gpu readiness| " + line);
         }
         importSaveButton = new Button(this);
         importSaveButton.setText(R.string.import_save);
@@ -748,6 +760,32 @@ public final class LibraryActivity extends Activity {
     }
 
     private void show(String text) { status.setText(text); status.setVisibility(android.view.View.VISIBLE); }
+
+    /** GPU 就绪检查：设备档案 + capprobe 判定，一页文本，可复制。 */
+    private void showReadiness() {
+        GpuReadiness.Report report = GpuReadiness.build(this);
+        if (report.empty) { show(getString(R.string.gpu_readiness_empty)); return; }
+        String text = GpuReadiness.text(report);
+        android.widget.TextView body = new android.widget.TextView(this);
+        body.setText(text);
+        body.setTextSize(12);
+        body.setTypeface(android.graphics.Typeface.MONOSPACE);
+        body.setTextIsSelectable(true);
+        int pad = Math.round(16 * getResources().getDisplayMetrics().density);
+        body.setPadding(pad, pad, pad, pad);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.addView(body);
+        new android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.gpu_readiness_title)
+            .setView(scroll)
+            .setPositiveButton(R.string.gpu_readiness_copy, (dialog, which) -> {
+                android.content.ClipboardManager clip = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                clip.setPrimaryClip(android.content.ClipData.newPlainText("S2Arm GPU", text));
+                android.widget.Toast.makeText(this, R.string.gpu_readiness_copied, android.widget.Toast.LENGTH_SHORT).show();
+            })
+            .setNegativeButton(R.string.panel_close, null)
+            .show();
+    }
 
     /** 第三方 Vulkan 驱动：状态行 + 「恢复系统驱动」只在选了驱动时出现。 */
     private void showDriver() {

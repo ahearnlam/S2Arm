@@ -444,5 +444,10 @@
     <string name="gpu_driver_no_external">This app has no external storage folder to record the selection in</string>
     <string name="gpu_driver_io">Import failed; please try again</string>
     <string name="gpu_driver_io_detail">Import failed: %1$s</string>
+    <string name="gpu_readiness_open">GPU readiness check…</string>
+    <string name="gpu_readiness_title">GPU readiness</string>
+    <string name="gpu_readiness_copy">Copy</string>
+    <string name="gpu_readiness_copied">Report copied</string>
+    <string name="gpu_readiness_empty">No device profile yet. Start a game once, then open this again.</string>
     <string name="gpu_driver_known_bad">Note: %1$s is a known problematic build (striped picture or broken menus on some Adreno phones). Imported anyway; pick another driver if the game draws wrong.</string>
 </resources>

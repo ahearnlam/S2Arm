@@ -441,5 +441,10 @@
     <string name="gpu_driver_no_external">App 没有可用的外部存储目录来记录选择</string>
     <string name="gpu_driver_io">导入失败，请重试</string>
     <string name="gpu_driver_io_detail">导入失败：%1$s</string>
+    <string name="gpu_readiness_open">GPU 就绪检查…</string>
+    <string name="gpu_readiness_title">GPU 就绪检查</string>
+    <string name="gpu_readiness_copy">复制</string>
+    <string name="gpu_readiness_copied">报告已复制</string>
+    <string name="gpu_readiness_empty">还没有设备档案：先启动一局游戏，再看这里。</string>
     <string name="gpu_driver_known_bad">注意：%1$s 是已知有问题的版本（部分 Adreno 机型会花屏、菜单破损）。仍然导入了；游戏画错就换一个驱动。</string>
 </resources>
