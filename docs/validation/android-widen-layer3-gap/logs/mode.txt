@@ -1,0 +1,2 @@
+[s2a] graphics selection state dir: /data/data/org.s2arm.android.w2/files/user/0/saves/01008DD013200000/ryujinx-android
+[s2a] graphics selection: direct (direct committed before relocation), devices=1 queues=1 workers=0 consumers=0

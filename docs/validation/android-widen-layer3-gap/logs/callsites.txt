@@ -1,0 +1,14 @@
+s2a_widen_init 的调用点（全仓 grep，origin/main）：
+  graphics/nvn/gfx/gl/gl_widen.inc
+  graphics/nvn/gfx/vk/vk_widen.inc
+  graphics/nvn/host_adapt.m
+  graphics/nvn/widen_glue.inc        （由 graphics/nvn/gfx/nvn/nvn_mtl.m 包含，Metal 直连）
+  graphics/widen/export/s2a_widen.h  （声明）
+android/ 与 graphics/nvn/replay/ 下没有任何调用点：
+  grep -rn "s2a_widen_init" android/native graphics/nvn/replay  → 0 条
+  grep -rli widen android/native → bridge.cpp / capacity_affinity.cpp / game_asset_names.h /
+      nvn/nvn_vk_report_ts.h / runtime/runtime.c / s2a_native_stub.c / screen_metrics.{c,h}（无绘制钩子）
+
+安卓已无通用模式：
+  android/app/src/main/java/org/s2arm/android/MainActivity.java:1092
+    Log.e("S2Arm", "s2arm.graphics_mode=generic is no longer available on Android; using direct");

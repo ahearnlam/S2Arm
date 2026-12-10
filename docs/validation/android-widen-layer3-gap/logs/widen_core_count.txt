@@ -1,0 +1,4 @@
+files/user/0/saves/01008DD013200000/ryujinx-android/host-1-12873-izwBb2.log:0
+files/user/0/saves/01008DD013200000/ryujinx-android/host-1-14970-rQS3SJ.log:0
+files/user/0/saves/01008DD013200000/ryujinx-android/host-1-16255-yQX70w.log:0
+files/user/0/saves/01008DD013200000/ryujinx-android/host-1-16997-HzKXet.log:0
