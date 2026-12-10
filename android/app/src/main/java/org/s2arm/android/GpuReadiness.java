@@ -22,6 +22,7 @@ final class GpuReadiness {
         boolean empty = true;
         String profile = "", provenance = "", model = "", soc = "", android = "";
         String gpu = "", vendor = "", device = "", driver = "", driverId = "", api = "";
+        String selected = "";
         String gsVerdict = "", tessVerdict = "", probeSource = "";
         final List<String[]> checks = new ArrayList<>();   // {ok|warn|info, 名称, 说明}
     }
@@ -40,6 +41,8 @@ final class GpuReadiness {
         }
         report.empty = false;
         report.profile = profile.getName();
+        String selected = GpuDriverImport.current(context);
+        report.selected = selected == null ? context.getString(R.string.gpu_readiness_system) : selected;
         report.provenance = root.optString("provenance", "");
         JSONObject model = root.optJSONObject("model");
         if (model != null) {
@@ -88,10 +91,9 @@ final class GpuReadiness {
         if (properties != null) {
             report.checks.add(new String[] {"info", "子组大小", String.valueOf(properties.optInt("subgroupSize", 0))});
         }
-        if (limits != null) {
-            long max = limits.optLong("maxMemoryAllocationSize", 0);
-            if (max > 0) report.checks.add(new String[] {"info", "单次分配上限", (max >> 20) + " MB"});
-        }
+        long max = properties == null ? 0 : properties.optLong("maxMemoryAllocationSize", 0);
+        if (max == 0 && limits != null) max = limits.optLong("maxMemoryAllocationSize", 0);
+        if (max > 0) report.checks.add(new String[] {"info", "单次分配上限", (max >> 20) + " MB"});
 
         JSONObject probe = newestJson(new File(context.getFilesDir(), "capprobe"));
         if (probe != null) {
@@ -120,6 +122,7 @@ final class GpuReadiness {
         line(out, "Vulkan", report.api);
         line(out, "设备", report.model + "  " + report.soc + "  Android " + report.android);
         line(out, "档案", report.profile + "  (" + report.provenance + ")");
+        line(out, "当前选择", report.selected);
         if (!report.gsVerdict.isEmpty() || !report.tessVerdict.isEmpty())
             line(out, "GS 探测", "gs=" + report.gsVerdict + " tess=" + report.tessVerdict + " source=" + report.probeSource);
         out.append('\n');
