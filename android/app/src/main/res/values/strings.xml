@@ -443,4 +443,5 @@
     <string name="gpu_driver_bad">That does not look like a driver package (it needs meta.json with libraryName and the library file)</string>
     <string name="gpu_driver_no_external">This app has no external storage folder to record the selection in</string>
     <string name="gpu_driver_io">Import failed; please try again</string>
+    <string name="gpu_driver_io_detail">Import failed: %1$s</string>
 </resources>

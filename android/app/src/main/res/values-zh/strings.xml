@@ -440,4 +440,5 @@
     <string name="gpu_driver_bad">这个不像驱动包（需要 meta.json 的 libraryName 和对应的库文件）</string>
     <string name="gpu_driver_no_external">App 没有可用的外部存储目录来记录选择</string>
     <string name="gpu_driver_io">导入失败，请重试</string>
+    <string name="gpu_driver_io_detail">导入失败：%1$s</string>
 </resources>

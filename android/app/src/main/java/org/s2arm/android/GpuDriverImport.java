@@ -29,6 +29,7 @@ final class GpuDriverImport {
     static final String DIR = "gpu_drivers";
     static final int MAX_FILES = 256;
     static final long MAX_BYTES = 512L << 20;
+    static final long MAX_ARCHIVE_BYTES = 1L << 30;   // 复制进来的压缩包本身上限
 
     enum Reason { OK, NOT_ARCHIVE, TOO_MANY_FILES, TOO_LARGE, NO_META, NO_LIBRARY, NO_EXTERNAL, IO }
 
@@ -81,26 +82,28 @@ final class GpuDriverImport {
         File work = null;
         try {
             work = workDir(context);
+            // 先整份复制进工作目录再解压：文件选择器给的 fd 不一定可 seek（原生解压第一步就要 RandomAccessFile），
+            // 直接读 /proc/self/fd 会抛 IO。
+            File zip = new File(work, "picked.zip");
+            long copied = 0;
+            byte[] buffer = new byte[1 << 16];
+            try (InputStream in = resolver.openInputStream(uri); OutputStream out = new FileOutputStream(zip)) {
+                if (in == null) return fail(Reason.IO, null, "cannot open the picked file", null);
+                for (int n; (n = in.read(buffer)) > 0; ) {
+                    copied += n;
+                    if (copied > MAX_ARCHIVE_BYTES) return fail(Reason.TOO_LARGE, null, "archive larger than 1 GiB", null);
+                    out.write(buffer, 0, n);
+                }
+            }
             File unpacked = new File(work, "z");
-            try (android.os.ParcelFileDescriptor fd = resolver.openFileDescriptor(uri, "r")) {
-                if (fd == null) return new Result(Reason.IO, null, "cannot open the picked file");
-                File zip = new File("/proc/self/fd/" + fd.getFd());
-                if (fd.getStatSize() < 0) {
-                    zip = new File(work, "picked.zip");
-                    try (InputStream in = resolver.openInputStream(uri)) {
-                        if (in == null) return new Result(Reason.IO, null, "cannot open the picked file");
-                        Files.copy(in, zip.toPath());
-                    }
-                }
-                try {
-                    GameMods.unpackZip(zip, shown, unpacked, MAX_FILES, MAX_BYTES);
-                } catch (GameMods.Failure failure) {
-                    return new Result(reasonOf(failure), null, shown);
-                }
+            try {
+                GameMods.unpackZip(zip, shown, unpacked, MAX_FILES, MAX_BYTES);
+            } catch (GameMods.Failure failure) {
+                return fail(reasonOf(failure), null, shown, failure);
             }
             return finish(context, unpacked, baseName(shown));
         } catch (IOException error) {
-            return new Result(Reason.IO, null, String.valueOf(error.getMessage()));
+            return fail(Reason.IO, null, String.valueOf(error.getMessage()), error);
         } finally {
             deleteQuietly(work);
         }
@@ -114,7 +117,7 @@ final class GpuDriverImport {
             Map<String, String> ids = new HashMap<>();
             Set<String> dirs = new HashSet<>();
             GameLibrary.walk(resolver, tree, ids, dirs);
-            if (ids.size() > MAX_FILES) return new Result(Reason.TOO_MANY_FILES, null, String.valueOf(ids.size()));
+            if (ids.size() > MAX_FILES) return fail(Reason.TOO_MANY_FILES, null, String.valueOf(ids.size()), null);
             File root = new File(work, "z");
             Files.createDirectories(root.toPath());
             long total = 0;
@@ -126,10 +129,10 @@ final class GpuDriverImport {
                 Files.createDirectories(target.getParentFile().toPath());
                 try (InputStream in = resolver.openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree, entry.getValue()));
                      OutputStream out = new FileOutputStream(target)) {
-                    if (in == null) return new Result(Reason.IO, null, entry.getKey());
+                    if (in == null) return fail(Reason.IO, null, entry.getKey(), null);
                     for (int n; (n = in.read(buffer)) > 0; ) {
                         total += n;
-                        if (total > MAX_BYTES) return new Result(Reason.TOO_LARGE, null, entry.getKey());
+                        if (total > MAX_BYTES) return fail(Reason.TOO_LARGE, null, entry.getKey(), null);
                         out.write(buffer, 0, n);
                     }
                 }
@@ -137,10 +140,15 @@ final class GpuDriverImport {
             String shown = displayName(resolver, DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree)));
             return finish(context, root, baseName(shown));
         } catch (IOException error) {
-            return new Result(Reason.IO, null, String.valueOf(error.getMessage()));
+            return fail(Reason.IO, null, String.valueOf(error.getMessage()), error);
         } finally {
             deleteQuietly(work);
         }
+    }
+
+    private static Result fail(Reason reason, String name, String detail, Throwable error) {
+        android.util.Log.w("S2Arm", "gpu driver import: " + reason + (detail == null ? "" : " (" + detail + ")"), error);
+        return new Result(reason, name, detail);
     }
 
     private static Reason reasonOf(GameMods.Failure failure) {
@@ -155,12 +163,12 @@ final class GpuDriverImport {
     /** 认出驱动目录（meta.json 在根或唯一一层子目录里）→ 校验 → 落到 <filesDir>/gpu_drivers/<名字> → 写选择。 */
     private static Result finish(Context context, File root, String fallbackName) throws IOException {
         File driver = driverRoot(root);
-        if (driver == null) return new Result(Reason.NO_META, null, null);
+        if (driver == null) return fail(Reason.NO_META, null, null, null);
         String library = libraryName(driver);
-        if (library == null || !new File(driver, library).isFile()) return new Result(Reason.NO_LIBRARY, null, library);
+        if (library == null || !new File(driver, library).isFile()) return fail(Reason.NO_LIBRARY, null, library, null);
         String name = safeName(driver == root ? fallbackName : driver.getName());
         if (name == null) name = safeName(fallbackName);
-        if (name == null) return new Result(Reason.IO, null, "unusable name");
+        if (name == null) return fail(Reason.IO, null, "unusable name", null);
         File target = new File(privateRoot(context), name);
         if (target.exists()) GameMods.deleteTree(target.toPath());
         Files.createDirectories(target.getParentFile().toPath());
@@ -169,17 +177,27 @@ final class GpuDriverImport {
             GameMods.deleteTree(driver.toPath());
         }
         File external = externalRoot(context);
-        if (external == null) return new Result(Reason.NO_EXTERNAL, name, null);
+        if (external == null) return fail(Reason.NO_EXTERNAL, name, null, null);
         Files.createDirectories(external.toPath());
         Files.write(new File(external, "selected.txt").toPath(), (name + "\n").getBytes(StandardCharsets.UTF_8));
         return new Result(Reason.OK, name, null);
     }
 
     private static File driverRoot(File root) {
+        return driverRoot(root, 2);
+    }
+
+    /** meta.json 在根、或往下最多两层子目录里（驱动包常套一到两层文件夹）。 */
+    private static File driverRoot(File root, int depth) {
         if (new File(root, "meta.json").isFile()) return root;
+        if (depth <= 0) return null;
         File[] children = root.listFiles();
         if (children == null) return null;
-        for (File child : children) if (child.isDirectory() && new File(child, "meta.json").isFile()) return child;
+        for (File child : children) {
+            if (!child.isDirectory()) continue;
+            File found = driverRoot(child, depth - 1);
+            if (found != null) return found;
+        }
         return null;
     }
 

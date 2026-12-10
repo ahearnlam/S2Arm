@@ -763,7 +763,8 @@ public final class LibraryActivity extends Activity {
             case TOO_MANY_FILES: case TOO_LARGE: return getString(R.string.gpu_driver_too_big);
             case NO_META: case NO_LIBRARY: return getString(R.string.gpu_driver_bad);
             case NO_EXTERNAL: return getString(R.string.gpu_driver_no_external);
-            default: return getString(R.string.gpu_driver_io);
+            default: return result.detail == null ? getString(R.string.gpu_driver_io)
+                : getString(R.string.gpu_driver_io_detail, result.detail);
         }
     }
 
