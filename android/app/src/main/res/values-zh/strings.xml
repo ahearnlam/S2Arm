@@ -427,4 +427,17 @@
     <string name="odpack_channel">出包</string>
     <string name="game_session_channel">游戏会话</string>
     <string name="game_session_active">游戏运行中，切到后台保持运行</string>
+    <string name="gpu_driver_import">导入第三方驱动…</string>
+    <string name="gpu_driver_zip">从 zip 包导入</string>
+    <string name="gpu_driver_folder">从文件夹导入</string>
+    <string name="gpu_driver_clear">恢复系统驱动</string>
+    <string name="gpu_driver_none">当前驱动：系统驱动</string>
+    <string name="gpu_driver_current">当前驱动：%1$s（下次启动游戏生效）</string>
+    <string name="gpu_driver_ok">已导入驱动 %1$s，下次启动游戏生效</string>
+    <string name="gpu_driver_cleared">已恢复系统驱动，下次启动游戏生效</string>
+    <string name="gpu_driver_not_archive">这个文件不是 zip 包</string>
+    <string name="gpu_driver_too_big">驱动包太大（最多 256 个文件、512 MB）</string>
+    <string name="gpu_driver_bad">这个不像驱动包（需要 meta.json 的 libraryName 和对应的库文件）</string>
+    <string name="gpu_driver_no_external">App 没有可用的外部存储目录来记录选择</string>
+    <string name="gpu_driver_io">导入失败，请重试</string>
 </resources>

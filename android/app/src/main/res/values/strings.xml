@@ -430,4 +430,17 @@
     <string name="odpack_channel">Packing</string>
     <string name="game_session_channel">Game sessions</string>
     <string name="game_session_active">Game running; stays active in background</string>
+    <string name="gpu_driver_import">Import a third-party GPU driver…</string>
+    <string name="gpu_driver_zip">From a .zip package</string>
+    <string name="gpu_driver_folder">From a folder</string>
+    <string name="gpu_driver_clear">Use the system driver again</string>
+    <string name="gpu_driver_none">Current driver: system</string>
+    <string name="gpu_driver_current">Current driver: %1$s (takes effect the next time a game starts)</string>
+    <string name="gpu_driver_ok">Driver %1$s imported; it takes effect the next time a game starts</string>
+    <string name="gpu_driver_cleared">Back to the system driver; it takes effect the next time a game starts</string>
+    <string name="gpu_driver_not_archive">That file is not a .zip package</string>
+    <string name="gpu_driver_too_big">That driver package is too large (at most 256 files and 512 MB)</string>
+    <string name="gpu_driver_bad">That does not look like a driver package (it needs meta.json with libraryName and the library file)</string>
+    <string name="gpu_driver_no_external">This app has no external storage folder to record the selection in</string>
+    <string name="gpu_driver_io">Import failed; please try again</string>
 </resources>
