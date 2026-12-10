@@ -79,7 +79,8 @@ fi
 [ -f "$layer_dir/VkLayer_khronos_profiles.json" ] || env_missing "$layer_dir 下没有 VkLayer_khronos_profiles.json"
 
 out=$(mktemp -d "${TMPDIR:-/tmp}/s2a-vk-sim.XXXXXX")
-trap 'rm -rf "$out"' EXIT
+# 退出码非 0（红 / 环境不齐）时留下整个目录（各档 run.sh 原始日志、宿主档、展开后的模拟档），最后一行打路径；只有全绿才删
+trap 'rc=$?; if [ "$rc" -eq 0 ]; then rm -rf "$out"; else echo "日志留在：${out}（退出码 ${rc}）" >&2; fi' EXIT
 prof_dir=$out/profiles
 mkdir -p "$prof_dir"
 # 手写档只列要藏的格式；格式表其余部分按宿主 lavapipe 自己的补全（见 sim_profile.py）。
@@ -183,10 +184,10 @@ check_tier() {
             [ "$rc" -eq 0 ] || red no_calibrated_timestamps "run.sh rc=$rc"
             has "$log" "calibrated_timestamps=0" || red no_calibrated_timestamps "层没去掉校准时间戳扩展（期望走完成点兜底）" ;;
         no_vertex_divisor)
-            run_tier no_vertex_divisor "$log" VK_KHRONOS_PROFILES_EXCLUDE_DEVICE_EXTENSIONS=VK_EXT_vertex_attribute_divisor || rc=$?
+            run_tier no_vertex_divisor "$log" VK_KHRONOS_PROFILES_EXCLUDE_DEVICE_EXTENSIONS=VK_KHR_vertex_attribute_divisor,VK_EXT_vertex_attribute_divisor || rc=$?
             [ "$rc" -eq 0 ] || red no_vertex_divisor "run.sh rc=$rc"
-            has "$log" "vk vertex divisor: enabled=0" || red no_vertex_divisor "层没去掉 VK_EXT_vertex_attribute_divisor"
-            has "$log" "C977b 实例除数：本设备没有 VK_EXT_vertex_attribute_divisor，除数 2 具名 UNSUPPORTED" || red no_vertex_divisor "C977b 没在缺除数扩展的设备上具名报 UNSUPPORTED（不能静默退回每实例一次）" ;;
+            has "$log" "vk vertex divisor: enabled=0" || red no_vertex_divisor "层没去掉 KHR/EXT vertex_attribute_divisor"
+            has "$log" "C977b 实例除数：本设备没有可用的 KHR/EXT vertex_attribute_divisor，除数 2 具名 UNSUPPORTED" || red no_vertex_divisor "C977b 没在缺除数扩展的设备上具名报 UNSUPPORTED（不能静默退回每实例一次）" ;;
         no_mirror_clamp)
             run_tier no_mirror_clamp "$log" VK_KHRONOS_PROFILES_EXCLUDE_DEVICE_EXTENSIONS=VK_KHR_sampler_mirror_clamp_to_edge || rc=$?
             [ "$rc" -eq 0 ] || red no_mirror_clamp "run.sh rc=${rc}，期望契约绿"
