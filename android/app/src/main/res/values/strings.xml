@@ -444,4 +444,5 @@
     <string name="gpu_driver_no_external">This app has no external storage folder to record the selection in</string>
     <string name="gpu_driver_io">Import failed; please try again</string>
     <string name="gpu_driver_io_detail">Import failed: %1$s</string>
+    <string name="gpu_driver_known_bad">Note: %1$s is a known problematic build (striped picture or broken menus on some Adreno phones). Imported anyway; pick another driver if the game draws wrong.</string>
 </resources>

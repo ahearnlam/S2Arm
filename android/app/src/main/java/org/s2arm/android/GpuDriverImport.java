@@ -37,8 +37,18 @@ final class GpuDriverImport {
         final Reason reason;
         final String name;
         final String detail;
-        Result(Reason reason, String name, String detail) { this.reason = reason; this.name = name; this.detail = detail; }
+        final String warning;   // 已知坏驱动（非阻断）：命中的版本标签，UI 追加一句提示
+        Result(Reason reason, String name, String detail) { this(reason, name, detail, null); }
+        Result(Reason reason, String name, String detail, String warning) {
+            this.reason = reason; this.name = name; this.detail = detail; this.warning = warning;
+        }
     }
+
+    // 已知画坏的驱动版本（按 meta.json 原文里的构建片段匹配；Peanuts 的 KnownDrivers.BAD 同一做法）：
+    //   Turnip 27.0.0-R3（Mesa 27.0.0-devel git-c5ef4bdfab）在 Adreno 7xx 上花屏、菜单破损（2026-11-24/25，AYN Thor）。
+    private static final String[][] KNOWN_BAD = {
+        {"c5ef4bdfab", "Turnip 27.0.0-R3"},
+    };
 
     private static final Pattern LIBRARY = Pattern.compile("\"libraryName\"\\s*:\\s*\"([^\"\\\\/]+)\"");
 
@@ -104,6 +114,34 @@ final class GpuDriverImport {
             return finish(context, unpacked, baseName(shown));
         } catch (IOException error) {
             return fail(Reason.IO, null, String.valueOf(error.getMessage()), error);
+        } catch (RuntimeException error) {
+            // 非 UTF-8 的 zip 条目名会让 Java 的 zip 读取抛 IllegalArgumentException（Peanuts 同一坑）
+            return fail(Reason.IO, null, String.valueOf(error), error);
+        } finally {
+            deleteQuietly(work);
+        }
+    }
+
+    /** 调试入口（am start --es s2arm.debug_gpu_driver_zip <路径>）：不走文件选择器，直接导入一个文件。 */
+    static Result importFile(Context context, File picked) {
+        File work = null;
+        try {
+            if (!picked.isFile()) return fail(Reason.IO, null, "not a file: " + picked, null);
+            if (picked.length() > MAX_ARCHIVE_BYTES) return fail(Reason.TOO_LARGE, null, "archive larger than 1 GiB", null);
+            work = workDir(context);
+            File zip = new File(work, "picked.zip");
+            Files.copy(picked.toPath(), zip.toPath());
+            File unpacked = new File(work, "z");
+            try {
+                GameMods.unpackZip(zip, picked.getName(), unpacked, MAX_FILES, MAX_BYTES);
+            } catch (GameMods.Failure failure) {
+                return fail(reasonOf(failure), null, picked.getName(), failure);
+            }
+            return finish(context, unpacked, baseName(picked.getName()));
+        } catch (IOException error) {
+            return fail(Reason.IO, null, String.valueOf(error.getMessage()), error);
+        } catch (RuntimeException error) {
+            return fail(Reason.IO, null, String.valueOf(error), error);
         } finally {
             deleteQuietly(work);
         }
@@ -141,6 +179,8 @@ final class GpuDriverImport {
             return finish(context, root, baseName(shown));
         } catch (IOException error) {
             return fail(Reason.IO, null, String.valueOf(error.getMessage()), error);
+        } catch (RuntimeException error) {
+            return fail(Reason.IO, null, String.valueOf(error), error);
         } finally {
             deleteQuietly(work);
         }
@@ -169,18 +209,53 @@ final class GpuDriverImport {
         String name = safeName(driver == root ? fallbackName : driver.getName());
         if (name == null) name = safeName(fallbackName);
         if (name == null) return fail(Reason.IO, null, "unusable name", null);
-        File target = new File(privateRoot(context), name);
-        if (target.exists()) GameMods.deleteTree(target.toPath());
-        Files.createDirectories(target.getParentFile().toPath());
-        if (!driver.renameTo(target)) {
-            copyTree(driver, target);
-            GameMods.deleteTree(driver.toPath());
-        }
+        String warning = knownBad(driver);
+
+        // 选择文件先确认能写，写不进去就别动已装驱动
         File external = externalRoot(context);
         if (external == null) return fail(Reason.NO_EXTERNAL, name, null, null);
         Files.createDirectories(external.toPath());
-        Files.write(new File(external, "selected.txt").toPath(), (name + "\n").getBytes(StandardCharsets.UTF_8));
-        return new Result(Reason.OK, name, null);
+
+        // 换入：旧目录先让位成备份，装好才删；新目录装失败时把旧目录还原（Peanuts 的 .installing 同口径）
+        File parent = privateRoot(context);
+        Files.createDirectories(parent.toPath());
+        File target = new File(parent, name);
+        File backup = new File(parent, name + ".old-" + System.nanoTime());
+        boolean hadOld = target.exists();
+        try {
+            if (hadOld && !target.renameTo(backup)) copyTree(target, backup);
+            if (!driver.renameTo(target)) {
+                copyTree(driver, target);
+                GameMods.deleteTree(driver.toPath());
+            }
+        } catch (IOException | RuntimeException error) {
+            if (hadOld && !target.exists() && backup.exists()) backup.renameTo(target);
+            throw error;
+        }
+        if (hadOld) { try { GameMods.deleteTree(backup.toPath()); } catch (IOException ignored) { } }
+
+        File selected = new File(external, "selected.txt");
+        File tmp = new File(external, "selected.txt.tmp");
+        Files.write(tmp.toPath(), (name + "\n").getBytes(StandardCharsets.UTF_8));
+        if (!tmp.renameTo(selected)) {
+            Files.deleteIfExists(selected.toPath());
+            if (!tmp.renameTo(selected)) throw new IOException("cannot write selected.txt");
+        }
+        return new Result(Reason.OK, name, null, warning);
+    }
+
+    /** meta.json 的 name/description/driverVersion 命中已知坏构建 → 版本标签；没命中 = null。 */
+    private static String knownBad(File driver) {
+        File meta = new File(driver, "meta.json");
+        String text;
+        try {
+            byte[] raw = Files.readAllBytes(meta.toPath());
+            text = new String(raw, StandardCharsets.UTF_8).toLowerCase(java.util.Locale.ROOT);
+        } catch (IOException unreadable) {
+            return null;
+        }
+        for (String[] row : KNOWN_BAD) if (text.contains(row[0])) return row[1];
+        return null;
     }
 
     private static File driverRoot(File root) {

@@ -234,6 +234,18 @@ public final class LibraryActivity extends Activity {
         });
         appSection.addView(driverClear);
         showDriver();
+        // 调试入口：am start -n <pkg>/.LibraryActivity --es s2arm.debug_gpu_driver_zip <绝对路径>（门开才认）
+        String cliZip = DebugGate.open() ? getIntent().getStringExtra("s2arm.debug_gpu_driver_zip") : null;
+        if (cliZip != null && !cliZip.isEmpty()) {
+            File picked = new File(cliZip);
+            new Thread(() -> {
+                GpuDriverImport.Result result = GpuDriverImport.importFile(this, picked);
+                runOnUiThread(() -> {
+                    showDriver();
+                    android.widget.Toast.makeText(this, driverMessage(result), android.widget.Toast.LENGTH_LONG).show();
+                });
+            }, "s2a-gpu-driver-cli").start();
+        }
         importSaveButton = new Button(this);
         importSaveButton.setText(R.string.import_save);
         importSaveButton.setOnClickListener(v -> pickSave());
@@ -757,6 +769,11 @@ public final class LibraryActivity extends Activity {
     }
 
     private String driverMessage(GpuDriverImport.Result result) {
+        String text = driverMessageBase(result);
+        return result.warning == null ? text : text + "\n" + getString(R.string.gpu_driver_known_bad, result.warning);
+    }
+
+    private String driverMessageBase(GpuDriverImport.Result result) {
         switch (result.reason) {
             case OK: return getString(R.string.gpu_driver_ok, result.name);
             case NOT_ARCHIVE: return getString(R.string.gpu_driver_not_archive);
