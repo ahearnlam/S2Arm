@@ -47,8 +47,9 @@ int nvn_plat_flag(const char *name, int dflt);
 //   缓存建时不设 EXTERNALLY_SYNCHRONIZED（plc_open），按规范由驱动内部同步，同一缓存可多线程同时建（图形管线早就这么并发建）。
 #define NVK_WARM_COMPUTE_PAR_DEFAULT 0
 #define NVK_WARM_GATE_MS_DEFAULT 60000
-// 取贴图视图备忘（nvk_view_memo，rp_res.c）的缺省值：鸿蒙开（#190：Pura X 静止同包只切此项各 3 局 25.1 → 26.9 帧），其余平台没有同口径读数，缺省关。
-#if defined(__OHOS__)
+// 取贴图视图备忘（nvk_view_memo，rp_res.c）的缺省值：鸿蒙开（#190：Pura X 静止同包只切此项各 3 局 25.1 → 26.9 帧）；
+// 安卓 12-11 起开（实测 3D 标题同局交替：取贴图视图 1.52 → 1.08 µs/笔，约 4300 笔/帧省 ~1.9 ms）。其余平台没有同口径读数，缺省关。
+#if defined(__OHOS__) || defined(__ANDROID__)
 #define NVK_VIEW_MEMO_DEFAULT 1
 #else
 #define NVK_VIEW_MEMO_DEFAULT 0
